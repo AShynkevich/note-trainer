@@ -22,7 +22,7 @@ P0–P3 of `docs/ROADMAP.md` are implemented and building; P4 is wired but only 
 emulator (no real horn yet):
 
 - `music/` — pitch math, note model, durations, meters, transposition, staff geometry, note
-  generator, `NoteStep` timeline. 38 JVM tests under `app/src/test/java/.../`.
+  generator, `NoteStep` timeline. 49 JVM tests under `app/src/test/java/.../`.
 - `audio/` — `MetronomeEngine` (sample-accurate `AudioTrack` clicks + note clock), `ClickSynth`,
   `AudioOutput`, `YinPitchDetector` (YIN), `MicrophoneController`.
 - `training/` — `TrainingConfig`, `PracticePlan` (builds a 16 384-note timeline up front),
@@ -37,8 +37,12 @@ emulator (no real horn yet):
 - UI copy: **English base** in `res/values/strings.xml`, **Russian** in `res/values-ru/strings.xml`.
   The launcher label follows the device language ("Note Trainer" / "Тренажёр нот"). Solfège and
   note-value names are localised in code (`NoteName.solfegeRu/En`, `NoteDuration.displayName(russian)`).
+  Russian labels name octaves the Russian way (`рэ 2-й окт.`), never as a scientific number.
   The language can be switched at runtime: Settings → Language (API 33+ `LocaleManager`), and the OS
   per-app language screen is enabled by `res/xml/locales_config.xml` + `android:localeConfig`.
+- Layout: portrait is a single column; landscape is two panes (staff left at full height, controls
+  right), chosen by `BoxWithConstraints`. The staff scales to the active note range, and the header
+  always shows that range (`C4–B5`), so a stray octave toggle is visible.
 
 Known gaps, do not pretend otherwise: audio-focus loss handling, a background/foreground-service
 metronome, tablet two-pane layout, session history, ear-training mode, and any verification of the
