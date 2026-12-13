@@ -1,8 +1,5 @@
 package com.example.note_trainer.ui.settings
 
-import android.content.Context
-import android.content.Intent
-import android.content.pm.ApplicationInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -28,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -165,41 +161,6 @@ fun SettingsScreen(
             text = stringResource(R.string.label_settings_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        DevSection()
-    }
-}
-
-/**
- * Debug builds only (checked at runtime through FLAG_DEBUGGABLE): shortcuts to the adb-launched
- * diagnostic screens. Component names are strings so the main source set has no dependency on
- * the `debug` source set.
- */
-@Composable
-private fun DevSection() {
-    val context = LocalContext.current
-    val debuggable = remember(context) {
-        context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-    }
-    if (!debuggable) return
-
-    HorizontalDivider()
-
-    Section(stringResource(R.string.label_dev)) {
-        TextButton(onClick = { openDebugScreen(context, "ToneProbeActivity") }) {
-            Text(stringResource(R.string.dev_tone_probe))
-        }
-        TextButton(onClick = { openDebugScreen(context, "StaffGalleryActivity") }) {
-            Text(stringResource(R.string.dev_staff_gallery))
-        }
-    }
-}
-
-private fun openDebugScreen(context: Context, activityName: String) {
-    runCatching {
-        context.startActivity(
-            Intent().setClassName(context, "com.example.note_trainer.debug.$activityName"),
         )
     }
 }

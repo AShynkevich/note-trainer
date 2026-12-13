@@ -30,9 +30,10 @@ emulator (no real horn yet):
 - `staff/` — `StaffCanvas`: Compose Canvas staff, ledger lines, stems, flags; clef and accidentals
   are Bravura glyphs (`res/font/bravura.otf`).
 - `ui/` — training screen, settings screen, `TrainingViewModel`, `AppContainer`, DataStore settings.
-- `app/src/debug/` — `StaffGalleryActivity` renders every written note of the range
-  (`adb shell am start -n com.example.note_trainer/.debug.StaffGalleryActivity`). Use it before
-  changing staff geometry.
+- **Verification lives in tests, not in the app.** There are no debug activities any more:
+  `YinPitchDetectorTest` (JVM, synthetic tones incl. harmonic-rich sax-like signals),
+  `StaffLedgerTest` (instrumented, renders the staff and measures ledger-line pixels),
+  `MicrophoneSmokeTest` (instrumented, permission + `AudioRecord` lifecycle).
 - UI copy is **Russian** in `res/values/strings.xml`; there is no `values-ru/` (it is already ru).
 
 Known gaps, do not pretend otherwise: audio-focus loss handling, a background/foreground-service
@@ -108,6 +109,10 @@ Hard rules:
 4. Keep the screen on while training (`WindowManager`/`KEEP_SCREEN_ON` flag) — a metronome app that
    sleeps is broken.
 5. Microphone is opt-in at runtime (`RECORD_AUDIO` denied ⇒ app still fully works, ear/eye mode).
+6. **Diagnostics belong in tests, not in the app.** Pitch detection is verified on synthetic signals
+   (`YinPitchDetectorTest`), staff geometry on rendered pixels (`StaffLedgerTest`). Do not add debug
+   screens or hidden menus to the main source set — the previous `src/debug` playground activities were
+   removed at the owner's request.
 
 ## Conventions
 

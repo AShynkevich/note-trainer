@@ -40,8 +40,8 @@ com.example.note_trainer
     └── theme/                   // Color.kt (incl. StaffPaper/StaffInk), Theme.kt, Type.kt
 ```
 
-`app/src/debug/` holds a `StaffGalleryActivity` that renders every written note of the range — use it
-before touching staff geometry.
+`app/src/debug/` no longer exists — the former gallery/tone-probe activities were replaced by tests
+(`StaffLedgerTest` for rendering, `YinPitchDetectorTest` for the mic chain).
 
 ## Timing model (most important design decision)
 

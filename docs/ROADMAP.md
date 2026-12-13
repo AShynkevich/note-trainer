@@ -77,8 +77,9 @@ Every phase ends with: `assembleDebug` green, new music logic covered by unit te
 Open verification items: tempo drift over 5+ minutes on real hardware; pitch detection against a real
 alto (attack transient rejection, octave errors); output/input latency offsets.
 
-Dev aid: `adb shell am start -n com.example.note_trainer/.debug.StaffGalleryActivity` shows every
-written note of the range with its staff step (debug builds only).
+Verification moved into tests (debug playground activities removed): `YinPitchDetectorTest` covers the
+detector on synthetic tones, `StaffLedgerTest` asserts ledger-line positions from rendered pixels,
+`MicrophoneSmokeTest` checks permission + `AudioRecord` lifecycle on a device.
 
 **2026-12-13 — Pixel 8 Pro (Android 17, 1008×2244 @ 360 dpi)**
 
@@ -88,6 +89,7 @@ written note of the range with its staff step (debug builds only).
 - Settings, count-in, note advance and bar counter behave as on the emulator.
 - Microphone: `AudioRecord` opens with `source=UNPROCESSED`, 48 kHz mono (confirmed in the audio HAL
   log); permission flow works.
-- Speaker → mic coupling on a desk is only ≈ −54 dBFS RMS, below the production gate (0.012), so the
-  tone probe (`debug.ToneProbeActivity`, gate 0.0015) is needed for a synthetic test. The gate itself
-  must be validated against a real sax: if quiet playing is missed, lower `DEFAULT_RMS_GATE`.
+- Speaker → mic coupling on a desk is only ≈ −54 dBFS RMS, below the production gate (0.012). That is
+  why the synthetic speaker→mic check was inconclusive; the detector is covered by
+  `YinPitchDetectorTest` instead. The gate itself must be validated against a real sax: if quiet
+  playing is missed, lower `DEFAULT_RMS_GATE`.
