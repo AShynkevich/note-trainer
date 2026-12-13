@@ -41,6 +41,10 @@
     <string name="label_bar">Такт %1$d</string>
     <string name="label_settings_note">Изменения применяются со следующего запуска</string>
 
+    <string name="label_dev">Для разработки</string>
+    <string name="dev_tone_probe">Проверка микрофона (тон)</string>
+    <string name="dev_staff_gallery">Все ноты диапазона</string>
+
     <string name="verdict_correct">Верно</string>
     <string name="verdict_sharp">Выше на %1$d</string>
     <string name="verdict_flat">Ниже на %1$d</string>
