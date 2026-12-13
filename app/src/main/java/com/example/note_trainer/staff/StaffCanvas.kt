@@ -42,14 +42,22 @@ import com.example.note_trainer.ui.theme.StaffPaper
  * (SMuFL, SIL OFL); noteheads, stems and flags are drawn as paths so their geometry stays exact.
  */
 @Composable
-fun StaffView(note: WrittenNote?, modifier: Modifier = Modifier) {
+fun StaffView(
+    note: WrittenNote?,
+    modifier: Modifier = Modifier,
+    /** Vertical window in staff steps (half-spaces) from the bottom line; 0 is E4, 8 is F5. */
+    stepRange: IntRange = DEFAULT_STEP_RANGE,
+) {
     val textMeasurer = rememberTextMeasurer()
     val bravura = remember { FontFamily(Font(R.font.bravura)) }
     val fontScale = LocalDensity.current.fontScale
 
     Canvas(modifier) {
-        val s = size.height / VERTICAL_SPANS
-        val bottomLineY = BOTTOM_LINE_SPANS * s
+        val minStep = stepRange.first
+        val maxStep = stepRange.last
+        val spans = ((maxStep - minStep) / 2f).coerceAtLeast(MINIMUM_SPANS)
+        val s = size.height / spans
+        val bottomLineY = maxStep * s / 2f
 
         fun yOf(step: Int): Float = bottomLineY - step * s / 2f
 
@@ -204,6 +212,15 @@ private fun DrawScope.drawFlags(x: Float, startY: Float, stemDown: Boolean, coun
 
 private const val VERTICAL_SPANS = 14f
 private const val BOTTOM_LINE_SPANS = 11f
+
+/** Enough room for the five lines plus two spaces above and below, for the clef and one ledger line. */
+const val MINIMUM_SPANS = 8f
+
+/**
+ * Default window: two spaces below the bottom line (B♭3) to two spaces above the top line (F♯6),
+ * i.e. the full written sax range. Callers can tighten it so the staff fills the card.
+ */
+val DEFAULT_STEP_RANGE: IntRange = -6..22
 private const val CLEF_X_SPANS = 0.45f
 private const val NOTE_X_FRACTION = 0.58f
 private const val GLYPH_EM_SPANS = 4f

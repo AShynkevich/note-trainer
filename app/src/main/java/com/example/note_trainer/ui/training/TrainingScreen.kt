@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.note_trainer.R
 import com.example.note_trainer.music.WrittenNote
+import com.example.note_trainer.staff.DEFAULT_STEP_RANGE
 import com.example.note_trainer.staff.StaffView
 import com.example.note_trainer.training.TrainingConfig
 import com.example.note_trainer.training.Verdict
@@ -70,7 +71,7 @@ fun TrainingScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Header(state, onOpenSettings)
-        StaffCard(state.currentNote)
+        StaffCard(state)
         NoteCaption(state)
         TempoCard(state)
         PrimaryButton(state, onToggleSession)
@@ -123,14 +124,15 @@ private fun TrainingUiState.noteRangeLabel(): String {
 }
 
 @Composable
-private fun StaffCard(note: WrittenNote?) {
+private fun StaffCard(state: TrainingUiState) {
     Card(
         colors = CardDefaults.cardColors(containerColor = StaffPaper),
         shape = RoundedCornerShape(18.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
     ) {
         StaffView(
-            note = note,
+            note = state.currentNote,
+            stepRange = state.staffStepRange(),
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1.85f)
@@ -138,6 +140,21 @@ private fun StaffCard(note: WrittenNote?) {
         )
     }
 }
+
+/**
+ * Vertical window for the staff, derived from the notes the drill can produce. Without this the canvas
+ * always reserved room for the whole written range, leaving the staff small and the empty space large.
+ */
+private fun TrainingUiState.staffStepRange(): IntRange {
+    val pool = config.notePool
+    if (pool.isEmpty()) return DEFAULT_STEP_RANGE
+    val lowest = pool.minOf { it.staffStep }
+    val highest = pool.maxOf { it.staffStep }
+    return (minOf(0, lowest) - STAFF_MARGIN_STEPS)..(maxOf(8, highest) + STAFF_MARGIN_STEPS)
+}
+
+/** Two staff spaces of breathing room above and below the outermost note. */
+private const val STAFF_MARGIN_STEPS = 4
 
 @Composable
 private fun NoteCaption(state: TrainingUiState) {
