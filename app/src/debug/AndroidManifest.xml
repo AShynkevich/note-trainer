@@ -7,6 +7,11 @@
             android:exported="true"
             android:label="Staff gallery"
             android:theme="@style/Theme.Notetrainer" />
+        <activity
+            android:name=".debug.ToneProbeActivity"
+            android:exported="true"
+            android:label="Tone probe"
+            android:theme="@style/Theme.Notetrainer" />
     </application>
 
 </manifest>

@@ -1,5 +1,7 @@
 package com.example.note_trainer.audio
 
+import android.os.SystemClock
+import android.util.Log
 import com.example.note_trainer.music.BeatStrength
 import com.example.note_trainer.music.NoteStep
 import com.example.note_trainer.music.TimeSignature
@@ -146,6 +148,14 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
 
                     _events.tryEmit(PracticeEvent.Click(bar, beatInBar, strength, countIn))
 
+                    if (Log.isLoggable(TAG, Log.DEBUG)) {
+                        Log.d(
+                            TAG,
+                            "click n=$clickIndex bar=$bar beat=$beatInBar " +
+                                "frame=${nextClickFrame.toLong()} uptimeMs=${SystemClock.uptimeMillis()}",
+                        )
+                    }
+
                     val click = if (strength == BeatStrength.STRONG) accentClick else normalClick
                     val offset = (nextClickFrame - frameCursor).roundToInt().coerceAtLeast(0)
                     mix(buffer, offset, click, if (strength == BeatStrength.WEAK) WEAK_GAIN else 1f)
@@ -182,6 +192,9 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
     companion object {
         const val MIN_BPM: Int = 30
         const val MAX_BPM: Int = 240
+
+        /** Enable with: adb shell setprop log.tag.Metronome DEBUG (then restart the session). */
+        const val TAG: String = "Metronome"
 
         private const val CHUNK_FRAMES = 256
         private const val MAX_EVENTS_PER_CHUNK = 128

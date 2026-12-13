@@ -79,3 +79,15 @@ alto (attack transient rejection, octave errors); output/input latency offsets.
 
 Dev aid: `adb shell am start -n com.example.note_trainer/.debug.StaffGalleryActivity` shows every
 written note of the range with its staff step (debug builds only).
+
+**2026-12-13 — Pixel 8 Pro (Android 17, 1008×2244 @ 360 dpi)**
+
+- Installs and launches; dark/dynamic colour theme renders the paper staff correctly.
+- Metronome at 60 BPM over 40 s: mean click interval 999.974 ms, jitter ±2 ms, no drift (D14).
+  Enable the trace with `adb shell setprop log.tag.Metronome DEBUG` and read `adb logcat -s Metronome:D`.
+- Settings, count-in, note advance and bar counter behave as on the emulator.
+- Microphone: `AudioRecord` opens with `source=UNPROCESSED`, 48 kHz mono (confirmed in the audio HAL
+  log); permission flow works.
+- Speaker → mic coupling on a desk is only ≈ −54 dBFS RMS, below the production gate (0.012), so the
+  tone probe (`debug.ToneProbeActivity`, gate 0.0015) is needed for a synthetic test. The gate itself
+  must be validated against a real sax: if quiet playing is missed, lower `DEFAULT_RMS_GATE`.

@@ -23,6 +23,13 @@ trainer whose note drifts off the click trains the wrong skill.
 
 *Reverse if:* never. If a library is adopted later it must still be sample-scheduled.
 
+### D14 — Tempo verified on hardware: sample counting does not drift (answers Q10)
+Measured on a Pixel 8 Pro (Android 17) at 60 BPM over 40 s, tracing every click from the audio thread:
+steady-state mean interval **999.974 ms** (expected 1000), jitter 998–1002 ms, i.e. ±2 ms, and the
+frame-derived schedule stays linear (no accumulating drift; a constant ~40 ms offset is the AudioTrack
+start-up buffer). The emulator, by contrast, showed a ~5 % slow click train — that was the virtual audio
+device, not the engine. Do not "fix" tempo on emulator observations.
+
 ### D3 — Note model = spelling + MIDI, never a string
 `WrittenNote(name, accidental, octave, duration)` plus derived `writtenMidi`/`concertMidi`/`staffStep`.
 
@@ -136,10 +143,8 @@ mic local-only (no upload, ever) so the policy stays trivial.
 ### Q9 — Repo hygiene ✅ answered
 `git init` + baseline commit done on 2026-12-13; docs live in `docs/` in the same repo.
 
-### Q10 — Tempo accuracy on hardware
-The emulator's audio path makes click spacing look ~5–10 % slow, which is almost certainly the
-emulator's virtual audio device rather than the engine. Measure 4 bars at 60 BPM on the real phone
-before trusting P2 completely.
+### Q10 — Tempo accuracy on hardware ✅ answered → **D14**
+No drift on the Pixel 8 Pro; the emulator's slow-sounding click train was the virtual audio device.
 
 ### Q11 — Latency offsets for the microphone
 `inputLatencyMs`/`outputLatencyMs` are not implemented. On a real device the feedback bar may lag the

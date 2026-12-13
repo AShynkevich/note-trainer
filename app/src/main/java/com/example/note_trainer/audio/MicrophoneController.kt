@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlin.math.max
 
@@ -19,6 +20,7 @@ import kotlin.math.max
 class MicrophoneController(
     private val context: Context,
     private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_RATE,
+    private val rmsGate: Double = DEFAULT_RMS_GATE,
 ) {
 
     private var thread: Thread? = null
@@ -85,9 +87,16 @@ class MicrophoneController(
                 val read = audioRecord.read(window, window.size - HOP_FRAMES, HOP_FRAMES)
                 if (read <= 0) continue
 
-                if (YinPitchDetector.rms(window) < RMS_GATE) continue
-                detector.detect(window)?.let(onReading)
-            }
+                val level = YinPitchDetector.rms(window)
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    Log.d(TAG, "rms=%.4f".format(level))
+                }
+                if (level < rmsGate) continue
+                val reading = detector.detect(window)
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    Log.d(TAG, "level=%.4f reading=$reading".format(level))
+                }
+                reading?.let(onReading)            }
         } catch (error: Throwable) {
             onError(error.message ?: "microphone failure")
         } finally {
@@ -127,7 +136,13 @@ class MicrophoneController(
     private companion object {
         const val HOP_FRAMES = 512
 
-        /** Below this RMS the window is breath, room noise or silence. */
-        const val RMS_GATE = 0.012
+        /** Enable with: adb shell setprop log.tag.Mic DEBUG */
+        const val TAG = "Mic"
+
+        /**
+         * Below this RMS the window is breath, room noise or silence (-38 dBFS). A saxophone at arm's
+         * length is far above it; quieter sources can pass a lower gate explicitly.
+         */
+        const val DEFAULT_RMS_GATE = 0.012
     }
 }
