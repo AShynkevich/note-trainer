@@ -41,6 +41,10 @@ class NoteGenerator(private val random: Random = Random.Default) {
 
     private fun maybeSharpen(base: WrittenNote, allowAccidentals: Boolean): WrittenNote {
         if (!allowAccidentals || base.accidental != Accidental.NATURAL) return base
+        // Only the sharp keys saxophonists actually read: F#, C#, G#. Sharpening B or E would produce
+        // B#/E# — enharmonic to C/F — which reads as a mistake to a beginner ("why is до written as
+        // си-диез?"). D#/A# are left out too: E♭/B♭ are the idiomatic spellings on an E♭ instrument.
+        if (base.name !in SHARPABLE_NAMES) return base
         if (random.nextFloat() >= ACCIDENTAL_CHANCE) return base
         val sharpened = base.copy(accidental = Accidental.SHARP)
         return if (sharpened.isWithinSaxRange()) sharpened else base
@@ -49,5 +53,6 @@ class NoteGenerator(private val random: Random = Random.Default) {
     private companion object {
         const val MAX_ATTEMPTS = 16
         const val ACCIDENTAL_CHANCE = 0.25f
+        val SHARPABLE_NAMES = setOf(NoteName.F, NoteName.C, NoteName.G)
     }
 }

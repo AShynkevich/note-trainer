@@ -102,7 +102,8 @@ private fun Header(state: TrainingUiState, onOpenSettings: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "${state.config.instrument.displayName}  ·  ${state.config.timeSignature.label}",
+                text = "${state.config.instrument.displayName}  ·  " +
+                    "${state.config.timeSignature.label}  ·  ${state.noteRangeLabel()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -111,6 +112,14 @@ private fun Header(state: TrainingUiState, onOpenSettings: () -> Unit) {
             Text(stringResource(R.string.action_settings))
         }
     }
+}
+
+/** The notes the drill can actually draw, e.g. "C4–B5" — makes an accidental octave toggle obvious. */
+private fun TrainingUiState.noteRangeLabel(): String {
+    val pool = config.notePool
+    if (pool.isEmpty()) return "—"
+    val sorted = pool.sortedBy { it.writtenMidi }
+    return "${sorted.first().label}–${sorted.last().label}"
 }
 
 @Composable
