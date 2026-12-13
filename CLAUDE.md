@@ -22,7 +22,7 @@ P0–P3 of `docs/ROADMAP.md` are implemented and building; P4 is wired but only 
 emulator (no real horn yet):
 
 - `music/` — pitch math, note model, durations, meters, transposition, staff geometry, note
-  generator, `NoteStep` timeline. 28 JVM tests under `app/src/test/java/.../`.
+  generator, `NoteStep` timeline. 38 JVM tests under `app/src/test/java/.../`.
 - `audio/` — `MetronomeEngine` (sample-accurate `AudioTrack` clicks + note clock), `ClickSynth`,
   `AudioOutput`, `YinPitchDetector` (YIN), `MicrophoneController`.
 - `training/` — `TrainingConfig`, `PracticePlan` (builds a 16 384-note timeline up front),
@@ -34,7 +34,9 @@ emulator (no real horn yet):
   `YinPitchDetectorTest` (JVM, synthetic tones incl. harmonic-rich sax-like signals),
   `StaffLedgerTest` (instrumented, renders the staff and measures ledger-line pixels),
   `MicrophoneSmokeTest` (instrumented, permission + `AudioRecord` lifecycle).
-- UI copy is **Russian** in `res/values/strings.xml`; there is no `values-ru/` (it is already ru).
+- UI copy: **English base** in `res/values/strings.xml`, **Russian** in `res/values-ru/strings.xml`.
+  The launcher label follows the device language ("Note Trainer" / "Тренажёр нот"). Solfège and
+  note-value names are localised in code (`NoteName.solfegeRu/En`, `NoteDuration.displayName(russian)`).
 
 Known gaps, do not pretend otherwise: audio-focus loss handling, a background/foreground-service
 metronome, tablet two-pane layout, session history, ear-training mode, and any verification of the
@@ -120,7 +122,8 @@ Hard rules:
 - Compose: `Modifier` as the first optional parameter, `@Preview` for every screen, Material 3 tokens
   only (no raw hex in composables; colors belong in `ui/theme/Color.kt`).
 - Public API gets explicit types; no `!!`; no `GlobalScope`.
-- New user-facing text goes to `res/values/strings.xml`; add `res/values-ru/strings.xml` for Russian.
+- New user-facing text goes to **both** `res/values/strings.xml` (English base) and
+  `res/values-ru/strings.xml` (Russian). Use `<plurals>` where a count is involved.
 - Music identifiers use domain names (`WrittenNote`, `ConcertPitch`, `TimeSignature`), not UI names.
 
 ## Commands

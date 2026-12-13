@@ -41,6 +41,7 @@ import com.example.note_trainer.ui.theme.NotetrainerTheme
 import com.example.note_trainer.ui.theme.StaffPaper
 import com.example.note_trainer.ui.theme.SuccessGreen
 import com.example.note_trainer.ui.theme.WarnAmber
+import com.example.note_trainer.ui.isRussianUi
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -132,6 +133,7 @@ private fun StaffCard(note: WrittenNote?) {
 @Composable
 private fun NoteCaption(state: TrainingUiState) {
     val note = state.currentNote
+    val russian = isRussianUi()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -144,7 +146,7 @@ private fun NoteCaption(state: TrainingUiState) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = note?.let { "${it.solfegeLabel}  ·  ${it.duration.russianName}" }
+                text = note?.let { "${it.solfegeLabel(russian)}  ·  ${it.duration.displayName(russian)}" }
                     ?: stringResource(R.string.label_hint_press_start),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

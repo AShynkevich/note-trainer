@@ -25,8 +25,9 @@ data class WrittenNote(
     /** Display label, e.g. "G4", "F♯5". */
     val label: String get() = "${name.letter}${accidental.symbol}$octave"
 
-    /** Solfège label, e.g. "соль4". */
-    val solfegeLabel: String get() = "${name.solfege}$octave"
+    /** Solfège label in the given language, e.g. "соль4" / "sol4". */
+    fun solfegeLabel(russian: Boolean): String =
+        "${if (russian) name.solfegeRu else name.solfegeEn}$octave"
 
     fun concertMidi(instrument: Saxophone): Int = instrument.concertMidi(writtenMidi)
 

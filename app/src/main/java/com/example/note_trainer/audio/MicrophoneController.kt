@@ -1,6 +1,7 @@
 package com.example.note_trainer.audio
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioFormat
@@ -107,7 +108,13 @@ class MicrophoneController(
         }
     }
 
+    /**
+     * Permission is verified by [start] before the capture thread is spawned; a revocation between
+     * that check and this call is caught by the `runCatching` below and reported as "unavailable".
+     */
+    @SuppressLint("MissingPermission")
     private fun createRecord(bufferSizeBytes: Int): AudioRecord? {
+        if (!hasPermission()) return null
         val sources = intArrayOf(
             MediaRecorder.AudioSource.UNPROCESSED,
             MediaRecorder.AudioSource.VOICE_RECOGNITION,

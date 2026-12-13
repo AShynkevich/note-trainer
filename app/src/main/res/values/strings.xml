@@ -1,53 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Тренажёр нот</string>
+    <string name="app_name">Note Trainer</string>
 
-    <string name="action_settings">Настройки</string>
-    <string name="action_back">Назад</string>
-    <string name="action_start">Старт</string>
-    <string name="action_stop">Стоп</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="label_next">Next</string>
+    <string name="label_tempo">Tempo</string>
+    <string name="label_tact">Meter</string>
+    <string name="label_octaves">Octaves</string>
+    <string name="label_durations">Note values</string>
+    <string name="label_accidentals">Accidentals (sharps)</string>
+    <string name="label_microphone">Microphone</string>
+    <string name="label_any_octave">Any octave</string>
+    <string name="label_count_in">Count-in</string>
+    <plurals name="count_in_bars">
+        <item quantity="one">%1$d bar</item>
+        <item quantity="other">%1$d bars</item>
+    </plurals>
+    <string name="label_hits">Correct</string>
+    <string name="label_misses">Missed</string>
+    <string name="label_accuracy">Accuracy</string>
 
-    <string name="label_training">Чтение нот</string>
-    <string name="label_now">Сейчас</string>
-    <string name="label_next">Далее</string>
-    <string name="label_tempo">Темп</string>
-    <string name="label_tact">Такт</string>
-    <string name="label_octaves">Октавы</string>
-    <string name="label_durations">Длительности</string>
-    <string name="label_accidentals">Альтерации (диезы)</string>
-    <string name="label_microphone">Микрофон</string>
-    <string name="label_any_octave">Любая октава</string>
-    <string name="label_count_in">Отсчёт перед стартом</string>
-    <string name="label_bars_count">%1$d такта</string>
-    <string name="label_hits">Верно</string>
-    <string name="label_misses">Мимо</string>
-    <string name="label_accuracy">Точность</string>
+    <string name="label_count_in_now">Count-in…</string>
+    <string name="label_ready">Ready</string>
+    <string name="label_listening">Listening…</string>
+    <string name="label_mic_off">Microphone off</string>
+    <string name="label_mic_denied">No microphone access</string>
+    <string name="label_mic_unavailable">Microphone unavailable</string>
 
-    <string name="label_count_in_now">Отсчёт…</string>
-    <string name="label_ready">Готов</string>
-    <string name="label_listening">Слушаю…</string>
-    <string name="label_mic_off">Микрофон выключен</string>
-    <string name="label_mic_denied">Нет доступа к микрофону</string>
-    <string name="label_mic_unavailable">Микрофон недоступен</string>
-
-    <string name="label_finished">Сессия завершена</string>
-    <string name="label_audio_failed">Не удалось запустить звук</string>
-    <string name="label_no_notes">Выберите хотя бы одну октаву и длительность</string>
-
-    <string name="label_detected">Слышу</string>
-    <string name="label_hint_press_start">Нажмите «Старт»</string>
-    <string name="label_instrument">Инструмент</string>
+    <string name="label_finished">Session finished</string>
+    <string name="label_audio_failed">Could not start audio</string>
+    <string name="label_no_notes">Select at least one octave and one note value</string>
+    <string name="label_hint_press_start">Press Start</string>
+    <string name="label_instrument">Instrument</string>
     <string name="label_bpm_value">%1$d BPM</string>
-    <string name="label_bar">Такт %1$d</string>
-    <string name="label_settings_note">Изменения применяются со следующего запуска</string>
+    <string name="label_bar">Bar %1$d</string>
+    <string name="label_settings_note">Changes apply from the next start</string>
 
-    <string name="verdict_correct">Верно</string>
-    <string name="verdict_sharp">Выше на %1$d</string>
-    <string name="verdict_flat">Ниже на %1$d</string>
-    <string name="verdict_wrong">Другая нота</string>
+    <string name="verdict_correct">Correct</string>
+    <string name="verdict_sharp">Sharp by %1$d</string>
+    <string name="verdict_flat">Flat by %1$d</string>
+    <string name="verdict_wrong">Wrong note</string>
 
-    <string name="octave_3">3 · малая</string>
-    <string name="octave_4">4 · первая</string>
-    <string name="octave_5">5 · вторая</string>
-    <string name="octave_6">6 · третья</string>
+    <string name="octave_3">3 · small</string>
+    <string name="octave_4">4 · first</string>
+    <string name="octave_5">5 · second</string>
+    <string name="octave_6">6 · third</string>
 </resources>

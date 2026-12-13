@@ -6,15 +6,18 @@ enum class NoteDuration(
     val wholeDenominator: Int,
     val label: String,
     val russianName: String,
+    val englishName: String,
     val isHollow: Boolean,
     val flags: Int,
 ) {
-    WHOLE(1, 1, "1", "целая", isHollow = true, flags = 0),
-    HALF(1, 2, "1/2", "половинная", isHollow = true, flags = 0),
-    QUARTER(1, 4, "1/4", "четвертная", isHollow = false, flags = 0),
-    EIGHTH(1, 8, "1/8", "восьмая", isHollow = false, flags = 1),
-    SIXTEENTH(1, 16, "1/16", "шестнадцатая", isHollow = false, flags = 2),
+    WHOLE(1, 1, "1", "целая", "whole", isHollow = true, flags = 0),
+    HALF(1, 2, "1/2", "половинная", "half", isHollow = true, flags = 0),
+    QUARTER(1, 4, "1/4", "четвертная", "quarter", isHollow = false, flags = 0),
+    EIGHTH(1, 8, "1/8", "восьмая", "eighth", isHollow = false, flags = 1),
+    SIXTEENTH(1, 16, "1/16", "шестнадцатая", "sixteenth", isHollow = false, flags = 2),
     ;
+
+    fun displayName(russian: Boolean): String = if (russian) russianName else englishName
 
     /** Length on the integer 1/16-of-a-whole grid used by the metronome timeline. */
     val units: Int get() = SIXTEENTHS_PER_WHOLE * wholeNumerator / wholeDenominator

@@ -9,15 +9,16 @@ enum class NoteName(
     val letter: Char,
     val letterIndex: Int,
     val pitchClass: Int,
-    val solfege: String,
+    val solfegeRu: String,
+    val solfegeEn: String,
 ) {
-    C('C', 0, 0, "до"),
-    D('D', 1, 2, "рэ"),
-    E('E', 2, 4, "ми"),
-    F('F', 3, 5, "фа"),
-    G('G', 4, 7, "соль"),
-    A('A', 5, 9, "ля"),
-    B('B', 6, 11, "си"),
+    C('C', 0, 0, "до", "do"),
+    D('D', 1, 2, "рэ", "re"),
+    E('E', 2, 4, "ми", "mi"),
+    F('F', 3, 5, "фа", "fa"),
+    G('G', 4, 7, "соль", "sol"),
+    A('A', 5, 9, "ля", "la"),
+    B('B', 6, 11, "си", "si"),
     ;
 
     companion object {

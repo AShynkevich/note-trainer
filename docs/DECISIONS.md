@@ -79,13 +79,22 @@ and a relative 0–3 numbering would hide which octave is actually being practis
 
 *Reverse if:* a non-sax view (ear training, piano) needs an unclamped range.
 
-### D9 — UI copy is Russian, in `res/values/strings.xml` (answers Q7)
-Solfège labels are Russian anyway ("до, рэ, ми"). English becomes `values-en/` later, not a second
-source of truth.
+### D9 — UI copy: English base + Russian localisation (superseded by D15)
+Originally Russian-only in `values/`. Kept here for history; see D15 for what actually ships.
 
-*Reverse if:* the app is shared with non-Russian speakers.
+### D15 — English is the base locale, Russian is a full translation (answers Q7, supersedes D9)
+`values/strings.xml` = English, `values-ru/strings.xml` = Russian, both complete (43 strings).
+The launcher label follows the device language: "Note Trainer" / "Тренажёр нот". Per-app language
+(Android 13+) works out of the box; verified both ways on the emulator.
 
-### D10 — Accidental spelling: sharps by default, B♭ as the one flat
+Solfège and note-value names live in the music layer (`NoteName.solfegeRu/solfegeEn`,
+`NoteDuration.russianName/englishName`) and the UI picks by resolved locale (`isRussianUi()`), so no
+Android types leak into `music/`. Counts use `<plurals>` — Russian needs one/few/many.
+
+*Why:* chosen by the owner 2026-12-13: the launcher and system dialogs should read correctly on any
+device, while Russian remains the language the app is actually used in.
+
+*Consequence:* new strings must be added to both files or lint's `MissingTranslation` will flag it.
 `NoteName.spellingOf()` maps pitch class 10 to **B♭** and every other altered pitch class to a sharp
 (C♯, D♯, F♯, G♯).
 

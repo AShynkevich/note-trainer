@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep Obsidian & Midnight Gym Background -->
+    <radialGradient id="bg1" cx="50%" cy="32%" r="78%">
+      <stop offset="0%" stop-color="#192344"/>
+      <stop offset="55%" stop-color="#0C1124"/>
+      <stop offset="100%" stop-color="#050710"/>
+    </radialGradient>
+
+    <!-- Outer Border Highlight -->
+    <linearGradient id="border1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5A0" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#00D9F5" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#FF4B72" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <!-- Workout Progress Ring Gradient (Mint -> Cyan -> Electric Coral) -->
+    <linearGradient id="gymArc" x1="10%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#00F5A0"/>
+      <stop offset="45%" stop-color="#00D9F5"/>
+      <stop offset="80%" stop-color="#7B2FF7"/>
+      <stop offset="100%" stop-color="#FF3D71"/>
+    </linearGradient>
+
+    <!-- Left Note-Plate Gradient (Electric Mint to Cyan) -->
+    <linearGradient id="plateL" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#B8FFEE"/>
+      <stop offset="28%" stop-color="#00F5A0"/>
+      <stop offset="75%" stop-color="#00B8E6"/>
+      <stop offset="100%" stop-color="#0869A8"/>
+    </linearGradient>
+
+    <!-- Right Note-Plate Gradient (Cyan to Vibrant Coral-Magenta Energy) -->
+    <linearGradient id="plateR" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFE0EC"/>
+      <stop offset="28%" stop-color="#FF5E8E"/>
+      <stop offset="72%" stop-color="#FF2E93"/>
+      <stop offset="100%" stop-color="#8F1BFF"/>
+    </linearGradient>
+
+    <!-- Metallic Barbell Bar Gradient -->
+    <linearGradient id="steelBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E6F0FF"/>
+      <stop offset="35%" stop-color="#8FA8CC"/>
+      <stop offset="70%" stop-color="#455A7A"/>
+      <stop offset="100%" stop-color="#1E2A3D"/>
+    </linearGradient>
+
+    <!-- Luminous Melody Beam & Stems Gradient -->
+    <linearGradient id="beamGrad" x1="0%" y1="50%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F5A0"/>
+      <stop offset="45%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FF5E8E"/>
+    </linearGradient>
+
+    <!-- Soft Neon Glow -->
+    <filter id="glow1" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <!-- Ambient Backlight -->
+    <filter id="ambient1" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+
+    <!-- Crisp Elevation Shadow -->
+    <filter id="shadow1" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#03050B" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Android Rounded Square App Icon Background -->
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg1)" stroke="url(#border1)" stroke-width="4"/>
+
+  <!-- Ambient Gym Energy Auras -->
+  <circle cx="170" cy="310" r="130" fill="#00F5A0" opacity="0.18" filter="url(#ambient1)"/>
+  <circle cx="345" cy="270" r="130" fill="#FF2E93" opacity="0.18" filter="url(#ambient1)"/>
+
+  <!-- Musical Staff Flowing Wave Lines (Subtle Background Melody Track) -->
+  <g fill="none" stroke="#2D3F6E" stroke-width="2" opacity="0.55">
+    <path d="M 48 220 Q 152 190, 256 220 T 464 220"/>
+    <path d="M 48 244 Q 152 214, 256 244 T 464 244"/>
+    <path d="M 48 268 Q 152 238, 256 268 T 464 268"/>
+  </g>
+
+  <!-- Outer Workout Rep / Tempo Ring (Unfilled Track + Active Arc) -->
+  <circle cx="256" cy="264" r="196" fill="none" stroke="#1A2647" stroke-width="14"/>
+  <circle cx="256" cy="264" r="196" fill="none" stroke="url(#gymArc)" stroke-width="14"
+          stroke-linecap="round" stroke-dasharray="520 1240" transform="rotate(-142 256 264)"
+          filter="url(#glow1)"/>
+
+  <!-- Barbell Knurled Steel Shaft (Spans horizontally across both note-plates) -->
+  <g filter="url(#shadow1)">
+    <!-- Outer Barbell End Caps -->
+    <rect x="46" y="323" width="420" height="26" rx="13" fill="url(#steelBar)"/>
+    <!-- Center Grip Collar -->
+    <rect x="192" y="320" width="128" height="32" rx="8" fill="url(#steelBar)"/>
+    <!-- Top Specular Highlight on Bar -->
+    <rect x="198" y="324" width="116" height="5" rx="2.5" fill="#FFFFFF" opacity="0.45"/>
+    <!-- Gym Knurling Hatch Marks -->
+    <g stroke="#182235" stroke-width="3" stroke-linecap="round" opacity="0.65">
+      <line x1="214" y1="326" x2="214" y2="346"/>
+      <line x1="228" y1="326" x2="228" y2="346"/>
+      <line x1="242" y1="326" x2="242" y2="346"/>
+      <line x1="256" y1="326" x2="256" y2="346"/>
+      <line x1="270" y1="326" x2="270" y2="346"/>
+      <line x1="284" y1="326" x2="284" y2="346"/>
+      <line x1="298" y1="326" x2="298" y2="346"/>
+    </g>
+  </g>
+
+  <!-- Outer Secondary Weight Plates (Left & Right) -->
+  <g filter="url(#shadow1)">
+    <rect x="64" y="274" width="28" height="124" rx="14" fill="url(#plateL)"/>
+    <rect x="420" y="274" width="28" height="124" rx="14" fill="url(#plateR)"/>
+    <!-- Highlights -->
+    <rect x="69" y="286" width="6" height="100" rx="3" fill="#FFFFFF" opacity="0.35"/>
+    <rect x="425" y="286" width="6" height="100" rx="3" fill="#FFFFFF" opacity="0.35"/>
+  </g>
+
+  <!-- Beamed Double Eighth-Note Stems & Ascending Melody Beam (Forms the Note + Dumbbell Frame) -->
+  <g filter="url(#shadow1)">
+    <!-- Left Note Stem -->
+    <rect x="172" y="138" width="22" height="202" rx="11" fill="url(#beamGrad)"/>
+    <!-- Right Note Stem -->
+    <rect x="378" y="104" width="22" height="236" rx="11" fill="url(#beamGrad)"/>
+    <!-- Primary Upper Melody Beam (Ascending from Left to Right = Progress/Training) -->
+    <path d="M 172 138 L 400 100 L 400 134 L 172 172 Z" fill="url(#beamGrad)"/>
+    <!-- Secondary Lower Sixteenth-Note Melody Beam -->
+    <path d="M 172 186 L 400 148 L 400 174 L 172 212 Z" fill="url(#beamGrad)" opacity="0.9"/>
+  </g>
+
+  <!-- Main Note Heads = Heavy Gym Weight Discs (Tilted Elliptical Bumper Plates) -->
+  <g filter="url(#shadow1)">
+    <!-- Left Note-Head Weight Plate -->
+    <g transform="rotate(-18 144 336)">
+      <ellipse cx="144" cy="336" rx="58" ry="46" fill="url(#plateL)"/>
+      <ellipse cx="144" cy="336" rx="44" ry="34" fill="none" stroke="#062838" stroke-width="4" opacity="0.45"/>
+      <ellipse cx="144" cy="336" rx="38" ry="29" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.35"/>
+      <!-- Center Barbell Collar Hub -->
+      <ellipse cx="144" cy="336" rx="16" ry="13" fill="#0B1326" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.6"/>
+    </g>
+
+    <!-- Right Note-Head Weight Plate -->
+    <g transform="rotate(-18 350 336)">
+      <ellipse cx="350" cy="336" rx="58" ry="46" fill="url(#plateR)"/>
+      <ellipse cx="350" cy="336" rx="44" ry="34" fill="none" stroke="#2D0726" stroke-width="4" opacity="0.45"/>
+      <ellipse cx="350" cy="336" rx="38" ry="29" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.35"/>
+      <!-- Center Barbell Collar Hub -->
+      <ellipse cx="350" cy="336" rx="16" ry="13" fill="#0B1326" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.6"/>
+    </g>
+  </g>
+
+  <!-- Energy Sparkle at Peak of the Ascending Note Beam -->
+  <path d="M 424 62 C 427 78, 435 86, 451 89 C 435 92, 427 100, 424 116 C 421 100, 413 92, 397 89 C 413 86, 421 78, 424 62 Z"
+        fill="#FFFFFF" filter="url(#glow1)"/>
+</svg>
