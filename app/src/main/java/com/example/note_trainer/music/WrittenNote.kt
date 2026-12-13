@@ -25,9 +25,29 @@ data class WrittenNote(
     /** Display label, e.g. "G4", "F♯5". */
     val label: String get() = "${name.letter}${accidental.symbol}$octave"
 
-    /** Solfège label in the given language, e.g. "соль4" / "sol4". */
+    /**
+     * Solfège label in the given language, e.g. "sol4" / "соль 1-й окт.".
+     *
+     * Russian notation does not use scientific octave numbers: scientific C4 is "первая октава",
+     * C5 "вторая", C3 "малая". Writing "рэ5" for D5 is meaningless to a Russian musician, so the
+     * Russian variant names the octave explicitly.
+     */
     fun solfegeLabel(russian: Boolean): String =
-        "${if (russian) name.solfegeRu else name.solfegeEn}$octave"
+        if (russian) "${name.solfegeRu} $russianOctaveName" else "${name.solfegeEn}$octave"
+
+    /** Russian octave name for this note's scientific octave. */
+    val russianOctaveName: String
+        get() = when (octave) {
+            0 -> "субконтрокт."
+            1 -> "контрокт."
+            2 -> "большой окт."
+            3 -> "малой окт."
+            4 -> "1-й окт."
+            5 -> "2-й окт."
+            6 -> "3-й окт."
+            7 -> "4-й окт."
+            else -> "$octave-й окт."
+        }
 
     fun concertMidi(instrument: Saxophone): Int = instrument.concertMidi(writtenMidi)
 
