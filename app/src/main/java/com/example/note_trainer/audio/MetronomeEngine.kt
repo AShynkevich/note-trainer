@@ -158,7 +158,7 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
 
                     val click = if (strength == BeatStrength.STRONG) accentClick else normalClick
                     val offset = (nextClickFrame - frameCursor).roundToInt().coerceAtLeast(0)
-                    mix(buffer, offset, click, if (strength == BeatStrength.WEAK) WEAK_GAIN else 1f)
+                    mix(buffer, offset, click, 1f)
 
                     clickIndex++
                     nextClickFrame += framesPerClick
@@ -200,6 +200,5 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
         private const val MAX_EVENTS_PER_CHUNK = 128
         private const val EVENT_BUFFER = 512
         private const val STOP_TIMEOUT_MS = 600L
-        private const val WEAK_GAIN = 0.75f
     }
 }
