@@ -1,15 +1,22 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Gradle / build output
+.gradle/
+build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Local machine configuration
 local.properties
+.DS_Store
+
+# IDE (Android Studio / IntelliJ) — keep the whole folder out of version control
+.idea/
+*.iml
+
+# Signing material must never be committed
+*.jks
+*.keystore
+
+# Heap dumps and other local artefacts
+*.hprof
