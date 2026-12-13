@@ -57,3 +57,12 @@ adb shell setprop log.tag.Metronome DEBUG   # click schedule: frame, uptime, bar
 adb shell setprop log.tag.Mic DEBUG         # RMS and pitch readings
 adb logcat -s Metronome:D Mic:D
 ```
+
+## License
+
+The application code is released under the [MIT License](LICENSE).
+
+The staff glyphs (treble clef, accidentals) are drawn with the **Bravura** font by Steinberg Media
+Technologies GmbH, which is licensed under the SIL Open Font License 1.1. The full license text ships
+with the app in [`app/src/main/assets/licenses/Bravura-OFL.txt`](app/src/main/assets/licenses/Bravura-OFL.txt).
+
