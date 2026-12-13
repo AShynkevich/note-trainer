@@ -3,6 +3,8 @@ package com.example.note_trainer.ui.training
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,15 +65,31 @@ fun TrainingScreen(
         }
     }
 
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            LandscapeLayout(state, onToggleSession, onOpenSettings, message)
+        } else {
+            PortraitLayout(state, onToggleSession, onOpenSettings, message)
+        }
+    }
+}
+
+@Composable
+private fun PortraitLayout(
+    state: TrainingUiState,
+    onToggleSession: () -> Unit,
+    onOpenSettings: () -> Unit,
+    message: Int?,
+) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Header(state, onOpenSettings)
-        StaffCard(state)
+        StaffCard(state, Modifier.fillMaxWidth().aspectRatio(1.85f))
         NoteCaption(state)
         TempoCard(state)
         PrimaryButton(state, onToggleSession)
@@ -79,13 +97,67 @@ fun TrainingScreen(
             MicrophoneCard(state)
             StatsRow(state)
         }
-        if (message != null) {
-            Text(
-                text = stringResource(message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        MessageText(message)
+    }
+}
+
+/** Landscape: the staff takes the left pane at full height, controls live on the right. */
+@Composable
+private fun LandscapeLayout(
+    state: TrainingUiState,
+    onToggleSession: () -> Unit,
+    onOpenSettings: () -> Unit,
+    message: Int?,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Header(state, onOpenSettings)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1.4f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                StaffCard(state, Modifier.fillMaxWidth().weight(1f))
+                NoteCaption(state)
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TempoCard(state)
+                PrimaryButton(state, onToggleSession)
+                if (state.config.microphoneEnabled) {
+                    MicrophoneCard(state)
+                    StatsRow(state)
+                }
+                MessageText(message)
+            }
         }
+    }
+}
+
+@Composable
+private fun MessageText(message: Int?) {
+    if (message != null) {
+        Text(
+            text = stringResource(message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -124,8 +196,9 @@ private fun TrainingUiState.noteRangeLabel(): String {
 }
 
 @Composable
-private fun StaffCard(state: TrainingUiState) {
+private fun StaffCard(state: TrainingUiState, modifier: Modifier = Modifier) {
     Card(
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = StaffPaper),
         shape = RoundedCornerShape(18.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
@@ -134,9 +207,8 @@ private fun StaffCard(state: TrainingUiState) {
             note = state.currentNote,
             stepRange = state.staffStepRange(),
             modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1.85f)
-                .padding(10.dp),
+                .fillMaxSize()
+                .padding(8.dp),
         )
     }
 }
