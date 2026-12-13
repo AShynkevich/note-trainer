@@ -162,10 +162,12 @@ private fun NoteCaption(state: TrainingUiState) {
     val russian = isRussianUi()
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom,
     ) {
-        Column {
+        // Equal weights on both sides keep the current note exactly centred on the screen.
+        Spacer(Modifier.weight(1f))
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = note?.label ?: "—",
                 style = MaterialTheme.typography.displaySmall,
@@ -186,7 +188,11 @@ private fun NoteCaption(state: TrainingUiState) {
                 },
             )
         }
-        Column(horizontalAlignment = Alignment.End) {
+
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.End,
+        ) {
             Text(
                 text = stringResource(R.string.label_next),
                 style = MaterialTheme.typography.labelSmall,
