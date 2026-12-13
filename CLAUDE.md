@@ -37,6 +37,8 @@ emulator (no real horn yet):
 - UI copy: **English base** in `res/values/strings.xml`, **Russian** in `res/values-ru/strings.xml`.
   The launcher label follows the device language ("Note Trainer" / "Тренажёр нот"). Solfège and
   note-value names are localised in code (`NoteName.solfegeRu/En`, `NoteDuration.displayName(russian)`).
+  The language can be switched at runtime: Settings → Language (API 33+ `LocaleManager`), and the OS
+  per-app language screen is enabled by `res/xml/locales_config.xml` + `android:localeConfig`.
 
 Known gaps, do not pretend otherwise: audio-focus loss handling, a background/foreground-service
 metronome, tablet two-pane layout, session history, ear-training mode, and any verification of the

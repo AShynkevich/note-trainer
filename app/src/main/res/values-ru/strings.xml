@@ -37,6 +37,10 @@
     <string name="label_no_notes">Выберите хотя бы одну октаву и длительность</string>
     <string name="label_hint_press_start">Нажмите «Старт»</string>
     <string name="label_instrument">Инструмент</string>
+    <string name="label_language">Язык</string>
+    <string name="language_system">Системный</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_russian" translatable="false">Русский</string>
     <string name="label_bpm_value">%1$d BPM</string>
     <string name="label_bar">Такт %1$d</string>
     <string name="label_settings_note">Изменения применяются со следующего запуска</string>

@@ -35,6 +35,10 @@
     <string name="label_no_notes">Select at least one octave and one note value</string>
     <string name="label_hint_press_start">Press Start</string>
     <string name="label_instrument">Instrument</string>
+    <string name="label_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_russian" translatable="false">Русский</string>
     <string name="label_bpm_value">%1$d BPM</string>
     <string name="label_bar">Bar %1$d</string>
     <string name="label_settings_note">Changes apply from the next start</string>

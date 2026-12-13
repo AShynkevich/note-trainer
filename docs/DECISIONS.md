@@ -91,6 +91,11 @@ Solfège and note-value names live in the music layer (`NoteName.solfegeRu/solfe
 `NoteDuration.russianName/englishName`) and the UI picks by resolved locale (`isRussianUi()`), so no
 Android types leak into `music/`. Counts use `<plurals>` — Russian needs one/few/many.
 
+Switching language at runtime has two entry points:
+- in-app: Settings → Language (framework `LocaleManager`, API 33+; persists the choice);
+- system: enabled by declaring `res/xml/locales_config.xml` via `android:localeConfig`, which is what
+  makes Settings → System → Languages → App languages list the app at all.
+
 *Why:* chosen by the owner 2026-12-13: the launcher and system dialogs should read correctly on any
 device, while Russian remains the language the app is actually used in.
 

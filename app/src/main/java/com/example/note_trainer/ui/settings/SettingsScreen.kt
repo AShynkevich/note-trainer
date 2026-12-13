@@ -1,5 +1,9 @@
 package com.example.note_trainer.ui.settings
 
+import android.app.LocaleManager
+import android.os.Build
+import android.os.LocaleList
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -28,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.note_trainer.R
@@ -36,6 +41,7 @@ import com.example.note_trainer.music.TimeSignature
 import com.example.note_trainer.training.TrainingConfig
 import com.example.note_trainer.ui.theme.NotetrainerTheme
 import com.example.note_trainer.ui.training.TrainingUiState
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -162,11 +168,57 @@ fun SettingsScreen(
             )
         }
 
+        LanguageSection()
+
         Text(
             text = stringResource(R.string.label_settings_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * Per-app language switch. Uses the framework `LocaleManager` (API 33+), which persists the choice
+ * and recreates the activity with the new configuration.
+ */
+@Composable
+private fun LanguageSection() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        LanguageSectionApi33()
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun LanguageSectionApi33() {
+    val context = LocalContext.current
+    val localeManager = remember(context) { context.getSystemService(LocaleManager::class.java) }
+    val current = localeManager.applicationLocales
+
+    val followsSystem = current.isEmpty
+    val language = if (followsSystem) null else current[0].language
+
+    Section(stringResource(R.string.label_language)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = followsSystem,
+                onClick = { localeManager.applicationLocales = LocaleList.getEmptyLocaleList() },
+                label = { Text(stringResource(R.string.language_system)) },
+            )
+            FilterChip(
+                selected = language == "en",
+                onClick = { localeManager.applicationLocales = LocaleList(Locale.ENGLISH) },
+                label = { Text(stringResource(R.string.language_english)) },
+            )
+            FilterChip(
+                selected = language == "ru",
+                onClick = {
+                    localeManager.applicationLocales = LocaleList(Locale.forLanguageTag("ru"))
+                },
+                label = { Text(stringResource(R.string.language_russian)) },
+            )
+        }
     }
 }
 
