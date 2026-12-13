@@ -1,6 +1,7 @@
 package com.example.note_trainer.debug
 
 import android.Manifest
+import android.app.Activity
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -8,13 +9,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,8 +32,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.note_trainer.audio.MicrophoneController
 import com.example.note_trainer.audio.PitchReading
 import com.example.note_trainer.music.Pitch
@@ -49,6 +57,7 @@ class ToneProbeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             NotetrainerTheme {
                 Surface(Modifier.fillMaxSize()) {
@@ -70,6 +79,14 @@ private fun ToneProbe() {
     var error by remember { mutableStateOf<String?>(null) }
     var listening by remember { mutableStateOf(false) }
 
+    fun stopEverything() {
+        player.stop()
+        mic.stop()
+        listening = false
+        reading = null
+        targetHz = 0.0
+    }
+
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -85,19 +102,37 @@ private fun ToneProbe() {
     }
 
     DisposableEffect(Unit) {
-        onDispose {
-            mic.stop()
-            player.stop()
-        }
+        onDispose { stopEverything() }
+    }
+
+    // Leaving the screen (home, recents) must not leave the tone playing or the mic open.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        stopEverything()
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Проверка микрофона", style = MaterialTheme.typography.titleLarge)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = {
+                stopEverything()
+                (context as? Activity)?.finish()
+            }) {
+                Text("← Закрыть")
+            }
+            Text(
+                "Проверка микрофона",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
         Text(
             "Тон идёт из динамика. Держите телефон в тишине, громкость ~50 %.",
             style = MaterialTheme.typography.bodySmall,
