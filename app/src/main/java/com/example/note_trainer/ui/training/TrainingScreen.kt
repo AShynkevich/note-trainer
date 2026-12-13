@@ -146,10 +146,18 @@ private fun NoteCaption(state: TrainingUiState) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = note?.let { "${it.solfegeLabel(russian)}  ·  ${it.duration.displayName(russian)}" }
-                    ?: stringResource(R.string.label_hint_press_start),
+                text = if (state.phase == PracticePhase.COUNT_IN) {
+                    stringResource(R.string.label_count_in_counter, state.countInRemaining)
+                } else {
+                    note?.let { "${it.solfegeLabel(russian)}  ·  ${it.duration.displayName(russian)}" }
+                        ?: stringResource(R.string.label_hint_press_start)
+                },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (state.phase == PracticePhase.COUNT_IN) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -203,8 +211,7 @@ private fun TempoCard(state: TrainingUiState) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
-            }
-        }
+            }        }
     }
 }
 

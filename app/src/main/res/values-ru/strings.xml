@@ -26,6 +26,7 @@
     <string name="label_accuracy">Точность</string>
 
     <string name="label_count_in_now">Отсчёт…</string>
+    <string name="label_count_in_counter">Отсчёт · %1$d</string>
     <string name="label_ready">Готов</string>
     <string name="label_listening">Слушаю…</string>
     <string name="label_mic_off">Микрофон выключен</string>

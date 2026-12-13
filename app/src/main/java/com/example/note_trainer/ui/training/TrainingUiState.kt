@@ -24,6 +24,8 @@ data class TrainingUiState(
     val bar: Int = 0,
     val beatInBar: Int = -1,
     val countIn: Boolean = false,
+    /** Beats left before the first note, 0 when not counting in. */
+    val countInRemaining: Int = 0,
     val stats: PracticeStats = PracticeStats(),
     val reading: PitchReading? = null,
     val grade: Grade? = null,

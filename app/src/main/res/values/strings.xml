@@ -24,6 +24,7 @@
     <string name="label_accuracy">Accuracy</string>
 
     <string name="label_count_in_now">Count-in…</string>
+    <string name="label_count_in_counter">Count-in · %1$d</string>
     <string name="label_ready">Ready</string>
     <string name="label_listening">Listening…</string>
     <string name="label_mic_off">Microphone off</string>

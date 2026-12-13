@@ -91,6 +91,11 @@ class TrainingViewModel(
                 bar = 0,
                 beatInBar = -1,
                 countIn = config.countInBars > 0,
+                countInRemaining = if (config.countInBars > 0) {
+                    config.countInBars * config.timeSignature.clicksPerBar
+                } else {
+                    0
+                },
                 stats = PracticeStats(),
                 reading = null,
                 grade = null,
@@ -113,10 +118,10 @@ class TrainingViewModel(
         _uiState.update {
             it.copy(
                 phase = PracticePhase.IDLE,
-                currentNote = null,
-                nextNote = null,
+                // Keep the note the player stopped on: the staff must not go blank under their hands.
                 beatInBar = -1,
                 countIn = false,
+                countInRemaining = 0,
                 reading = null,
                 grade = null,
                 micStatus = if (it.config.microphoneEnabled) MicStatus.READY else MicStatus.OFF,
@@ -191,11 +196,19 @@ class TrainingViewModel(
     private fun onPracticeEvent(event: PracticeEvent) {
         when (event) {
             is PracticeEvent.Click -> {
-                _uiState.update {
-                    it.copy(
+                _uiState.update { state ->
+                    val meter = state.config.timeSignature
+                    val countInClicks = state.config.countInBars * meter.clicksPerBar
+                    val elapsed = event.bar * meter.clicksPerBar + event.beatInBar
+                    state.copy(
                         bar = event.bar,
                         beatInBar = event.beatInBar,
                         countIn = event.countIn,
+                        countInRemaining = if (event.countIn) {
+                            (countInClicks - elapsed).coerceAtLeast(0)
+                        } else {
+                            0
+                        },
                         phase = if (event.countIn) PracticePhase.COUNT_IN else PracticePhase.RUNNING,
                     )
                 }
@@ -212,6 +225,7 @@ class TrainingViewModel(
                         phase = PracticePhase.RUNNING,
                         grade = null,
                         countIn = false,
+                        countInRemaining = 0,
                     )
                 }
             }
