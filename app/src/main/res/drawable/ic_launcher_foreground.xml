@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -12,7 +13,7 @@
         android:scaleX="0.72"
         android:scaleY="0.72">
 
-        <!-- Outer Workout Progress Arc -->
+        <!-- Outer Workout Progress Arc: darkened so it reads on paper -->
         <path
             android:strokeWidth="14"
             android:strokeLineCap="round"
@@ -24,48 +25,48 @@
                     android:endX="436"
                     android:endY="186"
                     android:type="linear">
-                    <item android:offset="0.0" android:color="#FF00F5A0"/>
-                    <item android:offset="0.5" android:color="#FF00D9F5"/>
-                    <item android:offset="1.0" android:color="#FFFF3D71"/>
+                    <item android:offset="0.0" android:color="#FF008F6B"/>
+                    <item android:offset="0.5" android:color="#FF0077A8"/>
+                    <item android:offset="1.0" android:color="#FFC2185B"/>
                 </gradient>
             </aapt:attr>
         </path>
 
         <!-- Barbell Steel Bar -->
         <path
-            android:fillColor="#8FA8CC"
+            android:fillColor="#5A6B85"
             android:pathData="M59,323h394c7.2,0 13,5.8 13,13v0c0,7.2 -5.8,13 -13,13h-394c-7.2,0 -13,-5.8 -13,-13v0c0,-7.2 5.8,-13 13,-13z"/>
 
         <!-- Outer Weight Plates -->
         <path
-            android:fillColor="#00D9F5"
+            android:fillColor="#0077A8"
             android:pathData="M78,274c7.7,0 14,6.3 14,14v96c0,7.7 -6.3,14 -14,14s-14,-6.3 -14,-14v-96c0,-7.7 6.3,-14 14,-14z"/>
         <path
-            android:fillColor="#FF2E93"
+            android:fillColor="#C2185B"
             android:pathData="M434,274c7.7,0 14,6.3 14,14v96c0,7.7 -6.3,14 -14,14s-14,-6.3 -14,-14v-96c0,-7.7 6.3,-14 14,-14z"/>
 
-        <!-- Beamed Note Stems & Ascending Melody Beams -->
+        <!-- Beamed Note Stems & Ascending Melody Beams: ink instead of white -->
         <path
-            android:fillColor="#FFFFFF"
+            android:fillColor="#16151A"
             android:pathData="M172,138h22v202h-22z M378,104h22v236h-22z M172,138L400,100L400,134L172,172Z M172,186L400,148L400,174L172,212Z"/>
 
         <!-- Left Note-Head Weight Disc -->
         <group android:pivotX="144" android:pivotY="336" android:rotation="-18">
             <path
-                android:fillColor="#00F5A0"
+                android:fillColor="#00A97D"
                 android:pathData="M144,336m-58,0a58,46 0,1 1,116 0a58,46 0,1 1,-116 0"/>
             <path
-                android:fillColor="#0B1326"
+                android:fillColor="#FDFCF8"
                 android:pathData="M144,336m-16,0a16,13 0,1 1,32 0a16,13 0,1 1,-32 0"/>
         </group>
 
         <!-- Right Note-Head Weight Disc -->
         <group android:pivotX="350" android:pivotY="336" android:rotation="-18">
             <path
-                android:fillColor="#FF3D71"
+                android:fillColor="#D81B60"
                 android:pathData="M350,336m-58,0a58,46 0,1 1,116 0a58,46 0,1 1,-116 0"/>
             <path
-                android:fillColor="#0B1326"
+                android:fillColor="#FDFCF8"
                 android:pathData="M350,336m-16,0a16,13 0,1 1,32 0a16,13 0,1 1,-32 0"/>
         </group>
     </group>

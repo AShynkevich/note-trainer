@@ -6,17 +6,17 @@
     android:viewportWidth="512"
     android:viewportHeight="512">
 
-    <!-- Deep obsidian background of the "Melody Barbell" icon. -->
+    <!-- Light "sheet paper" background: warm white centre fading to a soft parchment edge. -->
     <path android:pathData="M0,0h512v512H0z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
                 android:centerX="256"
-                android:centerY="164"
-                android:gradientRadius="430">
-                <item android:offset="0.0" android:color="#FF192344" />
-                <item android:offset="0.55" android:color="#FF0C1124" />
-                <item android:offset="1.0" android:color="#FF050710" />
+                android:centerY="190"
+                android:gradientRadius="440">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="0.6" android:color="#FFFDFCF8" />
+                <item android:offset="1.0" android:color="#FFE7E1D6" />
             </gradient>
         </aapt:attr>
     </path>
