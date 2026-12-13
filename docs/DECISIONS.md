@@ -7,16 +7,15 @@ answer to a D* entry.
 ## Decisions
 
 ### D1 — No Hilt, no Room, no navigation library (for now)
-Manual DI through a single `AppContainer`; screen switching by simple state in `App.kt`.
+Manual DI through a single `AppContainer`; screen switching by simple state in `NoteTrainerApp`.
 
-*Why:* one module, a handful of screens, no network, no database. Hilt adds KSP/kapt build time and
-`@InstallIn` ceremony for zero benefit; Room has no schema worth persisting yet (settings fit in
-DataStore). Hilt is an older-generation choice that fights AGP 9/Kotlin 2.x build setups.
+*Why:* one module, two screens, no network, no database. Hilt adds KSP build time and `@InstallIn`
+ceremony for zero benefit; Room has no schema worth persisting yet (settings fit in DataStore).
 
 *Reverse if:* ≥6 screens with shared scoping, or a real need for repository mocking across modules.
 
 ### D2 — Audio-clock-driven metronome (`AudioTrack`), not `delay()`/`SoundPool`
-The beat timeline is a sample count in a streamed `AudioTrack` buffer; the UI reacts to `BeatEvent`s.
+The beat timeline is a sample count in a streamed `AudioTrack` buffer; the UI reacts to `PracticeEvent`s.
 
 *Why:* coroutine `delay()` drifts by tens of ms over minutes and stalls under GC; `SoundPool`/
 `MediaPlayer` have per-sound jitter that is audible and desynchronises the visual note. A sight-reading
@@ -25,101 +24,124 @@ trainer whose note drifts off the click trains the wrong skill.
 *Reverse if:* never. If a library is adopted later it must still be sample-scheduled.
 
 ### D3 — Note model = spelling + MIDI, never a string
-`WrittenNote(letter, accidental, octave, duration)` plus derived `writtenMidi`/`concertMidi`.
+`WrittenNote(name, accidental, octave, duration)` plus derived `writtenMidi`/`concertMidi`/`staffStep`.
 
 *Why:* staff position depends on the letter (diatonic), frequency and mic matching depend on the MIDI
-number, and the instrument transposition depends on the octave. Strings (e.g. "Bb3") lose the
-letter/pitch distinction and cannot survive accidentals.
+number, and transposition depends on the octave. Strings (e.g. "Bb3") lose the letter/pitch distinction
+and cannot survive accidentals.
 
 *Reverse if:* never.
 
-### D4 — MVP draws glyphs with Canvas paths; Bravura (SMuFL) is the quality upgrade
-Start with hand-drawn notehead/stem/flag/accidental/clef; bundle `Bravura.otf` (SIL OFL) later if
-engraving quality matters.
+### D4 — Glyphs: Bravura for clef/accidentals, paths for noteheads/stems/flags
+*(superseded D4's original "draw everything with paths")*
 
-*Why:* no font asset plumbing or license review needed for the first vertical slice; a wrong-looking
-clef is a cosmetic bug, a wrong ledger line is a correctness bug.
+*Why:* a hand-drawn clef is instantly wrong to a musician, while notehead geometry must stay exact
+because ledger-line placement depends on it. `StaffCanvas` therefore draws the staff, ledger lines,
+noteheads, stems and flags as paths, and renders only the clef and accidentals from
+`res/font/bravura.otf` (SIL OFL).
 
-*Reverse if:* the user finds the drawn clef/accidentals unacceptable — then switch to Bravura codepoints.
+*Reverse if:* path-drawn noteheads look unacceptable — then switch noteheads to SMuFL codepoints too,
+keeping the same `staffStep` math.
 
 ### D5 — Own YIN pitch detector in Kotlin; TarsosDSP as fallback
-Pure-Kotlin YIN (~100 lines) with RMS + confidence + octave-error guards.
+`YinPitchDetector` (~100 lines) decimated to ~24 kHz, with RMS + confidence + range guards.
 
-*Why:* no extra repository (JitPack), no native build, fully unit-testable against synthetic sine
-waves, and tuned for a monophonic sax rather than generic speech. TarsosDSP is fine but old and adds a
-dependency for one function.
+*Why:* no extra repository (JitPack), no native build, unit-testable, and tuned for a monophonic sax
+rather than generic speech. TarsosDSP is fine but old and adds a dependency for one function.
 
 *Reverse if:* detection proves unreliable on real sax recordings — then evaluate TarsosDSP MPM or aubio.
 
 ### D6 — Default trained range = written B♭3–F♯6 (alto sax), treble clef only
 *Why:* matches the instrument; anything outside the written range is unplayable and demotivating.
 
-*Reverse if:* the app gains an instrument-independent mode (ear training / piano) with a free range.
+*Reverse if:* the app gains an instrument-independent mode with a free range.
 
 ### D7 — Time signature beats are the denominator unit; accents = downbeat, plus 3+3 in 6/8
-`clicks = wholeFraction * denominator`.
+`clicks = wholeFraction * denominator`; the timeline lives on a 1/16-whole-note integer grid.
 
 *Why:* keeps "the note lasts exactly N clicks" unambiguous in every meter and needs no separate
-tempo-unit concept.
+tempo-unit concept. Integer units avoid rounding for eighth notes in 4/4 (0.5 clicks).
 
-### D8 — Octave selection is a slider over the *playable written* range (answers Q1)
-Range bounds: B♭3 (58) … F♯6 (90). The slider is expressed in octaves and clamped to that range, so
-"lower octaves off" / "upper octaves off" selects which octave blocks of the horn are trained
-(e.g. 4 = C4–B4 only). Labels: scientific number prominent, Russian name as subtitle
-(`4 · первая октава`).
+### D8 — Octave selection is a set of octave blocks, clamped to the playable written range (answers Q1)
+Range bounds: B♭3 (58) … F♯6 (90). The settings screen exposes octaves 3–6 as toggles, labelled with
+the scientific number and the Russian name (`6 · третья`); the note pool is filtered to the horn's range,
+so octave 3 yields only B♭3–B3 and octave 6 only C6–F♯6.
 
-*Why:* chosen by the owner 2026-12-13. Any note outside the written range cannot be played on the
-alto, and a relative 0–3 numbering would hide which octave is actually being practised.
+*Why:* chosen by the owner 2026-12-13. Any note outside the written range cannot be played on the alto,
+and a relative 0–3 numbering would hide which octave is actually being practised.
 
-*Reverse if:* the app gains a non-sax view (e.g. ear training or a piano mode) where the range is not
-instrument-bound — then the range becomes free-form and the slider is unclamped.
+*Reverse if:* a non-sax view (ear training, piano) needs an unclamped range.
+
+### D9 — UI copy is Russian, in `res/values/strings.xml` (answers Q7)
+Solfège labels are Russian anyway ("до, рэ, ми"). English becomes `values-en/` later, not a second
+source of truth.
+
+*Reverse if:* the app is shared with non-Russian speakers.
+
+### D10 — Accidental spelling: sharps by default, B♭ as the one flat
+`NoteName.spellingOf()` maps pitch class 10 to **B♭** and every other altered pitch class to a sharp
+(C♯, D♯, F♯, G♯).
+
+*Why:* saxophone repertoire is written in sharp keys, but the horn's lowest note is universally called
+B♭, and the staff must show the note the player reads.
+
+*Reverse if:* key signatures arrive (P6) — then spelling follows the key and this table is the fallback.
+
+### D11 — Bravura placement follows SMuFL metrics
+em = 4 staff spaces, clef origin on the G line, accidental origin treated as the ink centre (the flat is
+nudged down 0.53 spaces because its ink sits above its baseline).
+
+*Why:* measured from the font itself: `gClef` bbox = 7.02 spaces tall, centre 0.88 spaces above the
+baseline; `accidentalFlat` ink spans −0.70…+1.76 spaces.
+
+### D12 — Metronome events are emitted from the audio thread, not a UI timer
+`MetronomeEngine` mixes clicks into the PCM stream and emits `PracticeEvent`s as its frame counter
+crosses boundaries; the ViewModel only reduces those events.
+
+*Why:* the display must stay glued to the click. Events are emitted ~one 256-frame chunk (~5 ms) ahead
+of the audio, below the perceptual threshold for a visual change.
+
+### D13 — Microphone grading is optional; the drill is play-on-click (answers Q4, Q5)
+The metronome drill works with the mic off. With it on, the mic listens for the whole note and grades
+the first stable reading: correct within ±25 cents, otherwise sharp/flat; a note left unplayed counts as
+a miss when the next note starts.
+
+*Why:* the trainer must be usable with headphones at any hour, and requiring a microphone before the
+first exercise is a permission wall for no benefit. Play-on-click matches how the owner practises.
+
+*Reverse if:* a read-ahead or ear-training mode is added — then the listening window becomes a
+configurable parameter rather than "the whole note".
 
 ---
 
-## Open questions (need the owner's answer)
+## Open questions
 
-### Q1 — What does "0 to 3 octaves" mean? ✅ answered → **D8**
-Three plausible readings were:
-1. Scientific octaves 0–3 (C0–B3) — mostly unplayable on alto sax and below the staff.
-2. Russian "малая … третья" octaves — i.e. scientific 3–6, which **is** the alto-sax written range.
-3. His own numbering where octave 0 = lowest trained note (a relative octave, like a slider).
+### Q2 — Octave label language ✅ answered → **D8/D9**
+Scientific number plus Russian name in the chip label; no separate setting.
 
-Recommendation (accepted): implement (3) as the UI model — an octave slider over the written range — and
-label octaves per (2). Locked as **D8**; do not build an octave selector that allows notes outside
-B♭3–F♯6.
-
-### Q2 — Octave label language
-Show "3 / 4 / 5 / 6" (scientific) or "малая / первая / вторая / третья" (Russian)? Recommendation:
-scientific numbers, Russian names in the settings subtitle, as most tutors use both.
-
-### Q3 — Accidentals
-Does the trainer ever show ♯/♭, or only naturals? If sharps: fixed sharp keys (G, D, A) or random
-accidentals per note? Recommendation: MVP = naturals + optional random ♯/♭ on a toggle, no key
-signatures until P6.
-
-### Q4 — Is the microphone required for grading, or purely indicative?
-If required, the drill blocks on mic permission and on the app hearing a stable pitch. Recommendation:
-optional — the metronome drill works standalone, mic adds the verdict overlay.
-
-### Q5 — Is the note supposed to be *played* on the beat, or *read ahead*?
-Two different exercises: (a) play-on-click (rhythm + pitch), (b) read-then-play in the gap. This
-affects whether the mic listens during the whole note or only during a window. Recommendation: (a) by
-default, with the listening window centred on the note start.
+### Q3 — Accidentals (partly open)
+Implemented: a toggle that sprinkles random ♯ on natural notes, with B♭ as the only flat (D10).
+Still open: key signatures (G/D/A) and flats beyond B♭. Recommendation remains: no key signatures until
+P6, but ask the owner whether he wants ♭s at all once he is past the first weeks.
 
 ### Q6 — Should the metronome keep running when the phone is locked / app is backgrounded?
 Needs a foreground service (`mediaPlayback`/`specialUse`) and battery-optimisation caveats.
 Recommendation: no for MVP; screen stays on instead. Revisit in P5.
 
-### Q7 — UI language
-English UI with Russian solfège labels, or fully Russian? Recommendation: `values/` English,
-`values-ru/` Russian, both complete, since the user is Russian-speaking.
-
 ### Q8 — Distribution
 Personal APK only, or Play Store? Play Store means a real privacy policy (`RECORD_AUDIO`), a
-`data_safety` declaration, and `targetSdk` upkeep. Recommendation: assume personal/sideloaded for now;
-keep the mic local-only (no upload, ever) so the policy stays trivial.
+`data_safety` declaration, and `targetSdk` upkeep. Recommendation: personal/sideloaded for now; keep the
+mic local-only (no upload, ever) so the policy stays trivial.
 
-### Q9 — Repo hygiene
-Not a git repository yet. Recommendation: `git init`, `.gitignore` already covers Android artifacts,
-commit the template as "baseline" before any doc/feature work. Also decide whether the docs live in
-the same repo (recommended: yes, `docs/`).
+### Q9 — Repo hygiene ✅ answered
+`git init` + baseline commit done on 2026-12-13; docs live in `docs/` in the same repo.
+
+### Q10 — Tempo accuracy on hardware
+The emulator's audio path makes click spacing look ~5–10 % slow, which is almost certainly the
+emulator's virtual audio device rather than the engine. Measure 4 bars at 60 BPM on the real phone
+before trusting P2 completely.
+
+### Q11 — Latency offsets for the microphone
+`inputLatencyMs`/`outputLatencyMs` are not implemented. On a real device the feedback bar may lag the
+click by 30–80 ms. Decide whether a manual offset setting is enough or a tap-calibration wizard is
+needed (P4 follow-up).

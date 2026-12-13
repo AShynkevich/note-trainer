@@ -4,7 +4,7 @@ Ship in **vertical slices** — each phase must be usable/demoable on a device b
 Every phase ends with: `assembleDebug` green, new music logic covered by unit tests, `CLAUDE.md`
 "Current state" updated if the structure changed.
 
-## P0 — Foundation (no UI change)
+## P0 — Foundation ✅ done
 - `git init` + baseline commit.
 - `music/` package: `Pitch`, `NoteName`, `WrittenNote`, `NoteDuration`, `TimeSignature`,
   `Transposition`, `StaffPosition`, `NoteGenerator` — with tests mirroring `docs/DOMAIN.md` tables.
@@ -12,27 +12,27 @@ Every phase ends with: `assembleDebug` green, new music logic covered by unit te
 - `AppContainer` + ViewModel factory wiring; add coroutines/datastore/viewmodel-compose deps.
 - **Exit:** staff-step and duration tables are test-verified; app still builds.
 
-## P1 — Staff renderer (visible progress)
+## P1 — Staff renderer ✅ done
 - `StaffLayout` (pure) + `StaffCanvas`: 5 lines, treble clef, notehead, stem, flags, ledger lines,
   accidental, bar line.
 - Debug playground screen: pick note/duration/octave, see it drawn.
 - **Exit:** B♭3 and F♯6 (deepest ledger notes) draw correctly on a phone and a tablet.
 
-## P2 — Metronome (the engine)
+## P2 — Metronome ✅ done (tempo accuracy to be confirmed on hardware)
 - `ClickSynth` + `AudioOutput` + `MetronomeEngine` with sample-accurate `BeatEvent`s, tempo, time
   signature, accent pattern, count-in.
 - Beat indicator UI (pulsing dots per bar).
 - **Exit:** 120 BPM for 5 minutes with no audible drift; accents correct in 4/4 and 6/8; audio focus
   loss pauses cleanly.
 
-## P3 — Training loop, silent mode (REQ-1,2,3,4,6)
+## P3 — Training loop, silent mode ✅ done (REQ-1,2,3,4,6)
 - `TrainingSession` state machine, `TrainingEngine`, note generator with repeat suppression.
 - Note advances on the audio clock; note durations selectable; BPM + tact configurable.
 - Staff highlight, next-note preview, octave-range and duration filters, solfège labels.
 - **Exit:** 2-minute drill with a metronome, notes change exactly on the beat, no skipped/duplicated
   notes, screen stays on.
 
-## P4 — Microphone feedback (REQ-5)
+## P4 — Microphone feedback 🟡 wired, not verified on a sax
 - `RECORD_AUDIO` permission flow; `MicrophoneInput`, `PitchDetector` (YIN), grading for Eb alto.
 - Feedback bar: detected note, cents deviation, verdict colours; "any octave" toggle.
 - Latency offset setting (+ optional tap calibration).
@@ -57,3 +57,25 @@ Every phase ends with: `assembleDebug` green, new music logic covered by unit te
 - Tuner mode (continuous pitch display).
 - Playback of a reference tone for the target note.
 - Bluetooth/output latency handling for headsets (latency is too high for metronome honesty — warn).
+
+---
+
+## Verification log
+
+**2026-12-13 — emulator (Medium_Phone, API 36.1), debug build**
+
+- `:app:testDebugUnitTest` — 28 tests green (music core 23, grader 5).
+- Staff: B♭3 … F♯6 render with the expected ledger counts; clef is Bravura `gClef` with the
+  em-square tuned to 4 staff spaces (measured: 6.89 spaces tall, 1.31 above the top line,
+  1.58 below the bottom line — matches the SMuFL glyph box).
+- Metronome: notes advance with the click; count-in runs a full bar; bar counter and beat dots
+  follow `clickIndex`; eighth notes advance twice per beat in 4/4.
+- Settings persist across a process restart (octaves, durations, micro, meter).
+- Microphone: permission flow works, status reaches "Слушаю…", no crash — the emulator's virtual
+  mic produces no usable pitch, so **grading is still unverified**.
+
+Open verification items: tempo drift over 5+ minutes on real hardware; pitch detection against a real
+alto (attack transient rejection, octave errors); output/input latency offsets.
+
+Dev aid: `adb shell am start -n com.example.note_trainer/.debug.StaffGalleryActivity` shows every
+written note of the range with its staff step (debug builds only).

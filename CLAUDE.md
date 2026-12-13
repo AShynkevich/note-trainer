@@ -16,18 +16,28 @@ music math, audio timing, or rendering.
 
 ---
 
-## Current state (honest snapshot)
+## Current state
 
-This is a **fresh Android Studio Compose template**, not an implementation:
+P0–P3 of `docs/ROADMAP.md` are implemented and building; P4 is wired but only smoke-tested on an
+emulator (no real horn yet):
 
-- Only [MainActivity.kt](app/src/main/java/com/example/note_trainer/MainActivity.kt) with the
-  `Greeting` placeholder, plus `ui/theme/{Color,Theme,Type}.kt`.
-- `ExampleUnitTest` / `ExampleInstrumentedTest` are untouched templates.
-- **No** audio code, staff renderer, pitch detection, persistence, DI, navigation, or settings yet.
-- **The directory is not a git repository.** Recommend `git init` + initial commit before the
-  first feature so diffs stay reviewable.
+- `music/` — pitch math, note model, durations, meters, transposition, staff geometry, note
+  generator, `NoteStep` timeline. 28 JVM tests under `app/src/test/java/.../`.
+- `audio/` — `MetronomeEngine` (sample-accurate `AudioTrack` clicks + note clock), `ClickSynth`,
+  `AudioOutput`, `YinPitchDetector` (YIN), `MicrophoneController`.
+- `training/` — `TrainingConfig`, `PracticePlan` (builds a 16 384-note timeline up front),
+  `AnswerGrader` (written vs concert pitch).
+- `staff/` — `StaffCanvas`: Compose Canvas staff, ledger lines, stems, flags; clef and accidentals
+  are Bravura glyphs (`res/font/bravura.otf`).
+- `ui/` — training screen, settings screen, `TrainingViewModel`, `AppContainer`, DataStore settings.
+- `app/src/debug/` — `StaffGalleryActivity` renders every written note of the range
+  (`adb shell am start -n com.example.note_trainer/.debug.StaffGalleryActivity`). Use it before
+  changing staff geometry.
+- UI copy is **Russian** in `res/values/strings.xml`; there is no `values-ru/` (it is already ru).
 
-Everything in `docs/` is the *target* design, not existing code. Do not describe it as implemented.
+Known gaps, do not pretend otherwise: audio-focus loss handling, a background/foreground-service
+metronome, tablet two-pane layout, session history, ear-training mode, and any verification of the
+pitch detector against a real saxophone.
 
 ## Requirements (source of truth for "done")
 

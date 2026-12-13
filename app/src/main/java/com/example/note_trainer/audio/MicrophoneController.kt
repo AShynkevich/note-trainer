@@ -1,0 +1,133 @@
+package com.example.note_trainer.audio
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import androidx.core.content.ContextCompat
+import kotlin.math.max
+
+/**
+ * Microphone capture for pitch verification.
+ *
+ * The audio is never stored or uploaded: each 43 ms window is analysed for its fundamental and
+ * discarded. The recording source prefers UNPROCESSED so aggressive AGC/noise suppression does not
+ * mangle the tone of the saxophone.
+ */
+class MicrophoneController(
+    private val context: Context,
+    private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_RATE,
+) {
+
+    private var thread: Thread? = null
+    private var record: AudioRecord? = null
+
+    @Volatile
+    private var running = false
+
+    fun hasPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun start(onReading: (PitchReading) -> Unit, onError: (String) -> Unit) {
+        if (running) return
+        if (!hasPermission()) {
+            onError("missing RECORD_AUDIO permission")
+            return
+        }
+        running = true
+        val worker = Thread({ loop(onReading, onError) }, "mic-input")
+        worker.isDaemon = true
+        thread = worker
+        worker.start()
+    }
+
+    fun stop() {
+        running = false
+        runCatching { record?.stop() }
+        thread?.join(500)
+        thread = null
+        runCatching { record?.release() }
+        record = null
+    }
+
+    private fun loop(onReading: (PitchReading) -> Unit, onError: (String) -> Unit) {
+        val minBufferSize = AudioRecord.getMinBufferSize(
+            sampleRate,
+            AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT,
+        )
+        if (minBufferSize <= 0) {
+            onError("microphone unavailable")
+            running = false
+            return
+        }
+
+        val audioRecord = createRecord(max(minBufferSize, sampleRate))
+        if (audioRecord == null || audioRecord.state != AudioRecord.STATE_INITIALIZED) {
+            audioRecord?.release()
+            onError("microphone unavailable")
+            running = false
+            return
+        }
+
+        record = audioRecord
+        val detector = YinPitchDetector(sampleRate)
+        val window = ShortArray(YinPitchDetector.ANALYSIS_SAMPLES)
+
+        try {
+            audioRecord.startRecording()
+            while (running) {
+                // Shift the analysis window forward by one hop, then fill the new tail.
+                System.arraycopy(window, HOP_FRAMES, window, 0, window.size - HOP_FRAMES)
+                val read = audioRecord.read(window, window.size - HOP_FRAMES, HOP_FRAMES)
+                if (read <= 0) continue
+
+                if (YinPitchDetector.rms(window) < RMS_GATE) continue
+                detector.detect(window)?.let(onReading)
+            }
+        } catch (error: Throwable) {
+            onError(error.message ?: "microphone failure")
+        } finally {
+            runCatching { audioRecord.stop() }
+            runCatching { audioRecord.release() }
+            if (record === audioRecord) record = null
+            running = false
+        }
+    }
+
+    private fun createRecord(bufferSizeBytes: Int): AudioRecord? {
+        val sources = intArrayOf(
+            MediaRecorder.AudioSource.UNPROCESSED,
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
+            MediaRecorder.AudioSource.MIC,
+        )
+        for (source in sources) {
+            val created = runCatching {
+                AudioRecord.Builder()
+                    .setAudioSource(source)
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(sampleRate)
+                            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                            .build(),
+                    )
+                    .setBufferSizeInBytes(bufferSizeBytes)
+                    .build()
+            }.getOrNull()
+            if (created != null && created.state == AudioRecord.STATE_INITIALIZED) return created
+            created?.release()
+        }
+        return null
+    }
+
+    private companion object {
+        const val HOP_FRAMES = 512
+
+        /** Below this RMS the window is breath, room noise or silence. */
+        const val RMS_GATE = 0.012
+    }
+}

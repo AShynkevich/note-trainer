@@ -7,40 +7,41 @@ dependency injection. Optimised for **deterministic audio timing** and **JVM-tes
 
 ```
 com.example.note_trainer
-├── MainActivity.kt              // edge-to-edge, setContent { App() }
-├── AppContainer.kt              // manual DI: settings repo, engines, ViewModel factories
+├── MainActivity.kt              // edge-to-edge, creates AppContainer, hosts NoteTrainerApp
+├── AppContainer.kt              // manual DI: settings repo, microphone, audio sample rate
 ├── music/                       // PURE KOTLIN — no android.* imports, 100% unit tested
-│   ├── Pitch.kt                 // midi <-> frequency <-> cents, PitchClass
-│   ├── NoteName.kt              // letters, Russian solfège labels, accidental
-│   ├── WrittenNote.kt           // letter + accidental + octave  (what the staff shows)
-│   ├── NoteDuration.kt          // 1, 1/2, 1/4, 1/8, 1/16 as exact fractions
-│   ├── TimeSignature.kt         // numerator/denominator + beat grouping
-│   ├── Transposition.kt         // SaxophoneType, written <-> concert
-│   ├── StaffPosition.kt         // diatonicIndex, staffStep, ledger lines, stem direction
-│   └── NoteGenerator.kt         // random next note from enabled set + repeat suppression
+│   ├── Pitch.kt                 // midi <-> frequency <-> cents, pitch class
+│   ├── NoteName.kt              // letters, Russian solfège, accidental spellings
+│   ├── WrittenNote.kt           // letter + accidental + octave + duration
+│   ├── NoteDuration.kt          // 1, 1/2, 1/4, 1/8, 1/16 on a 1/16 grid
+│   ├── TimeSignature.kt         // meter, click unit, accent pattern
+│   ├── Transposition.kt         // Saxophone enum, written <-> concert
+│   ├── StaffPosition.kt         // diatonic index -> staffStep -> ledger lines, stem side
+│   ├── NoteStep.kt              // a note placed on the timeline (startUnits)
+│   └── NoteGenerator.kt         // random next note, repeat suppression, optional sharps
 ├── audio/
-│   ├── MetronomeEngine.kt       // sample-accurate clock, emits BeatEvent
-│   ├── ClickSynth.kt            // generates accent/normal tick PCM at start
+│   ├── MetronomeEngine.kt       // AudioTrack stream + sample-accurate PracticeEvent stream
+│   ├── ClickSynth.kt            // accent/normal tick PCM rendered once
 │   ├── AudioOutput.kt           // AudioTrack wrapper (low latency, stream mode)
-│   ├── MicrophoneInput.kt       // AudioRecord + ring buffer, RECORD_AUDIO permission
-│   └── PitchDetector.kt         // YIN / MPM, returns PitchReading(midi, cents, confidence)
+│   ├── PitchDetector.kt         // YIN + PitchReading (decimated to ~24 kHz)
+│   └── MicrophoneController.kt  // AudioRecord loop, RMS gate, UNPROCESSED source first
 ├── training/
-│   ├── TrainingConfig.kt        // octave range, durations, tempo, clef, mic on/off
-│   ├── TrainingEngine.kt        // joins metronome + generator + detector
-│   ├── TrainingSession.kt       // state machine: Idle -> CountIn -> Running -> Paused -> Summary
-│   └── SessionStats.kt          // hits, misses, cents histogram
+│   ├── TrainingConfig.kt        // immutable config + note pool for the selected octaves
+│   ├── PracticePlan.kt          // expands config into a 16 384-note timeline
+│   └── AnswerGrader.kt          // concert reading vs written note -> Verdict
 ├── staff/
-│   ├── StaffLayout.kt           // sizes/positions in px from staff geometry (pure math)
-│   └── StaffCanvas.kt           // Compose Canvas drawing: lines, clef, note, flags, ledger
+│   └── StaffCanvas.kt           // Compose Canvas: staff, clef, ledger, notehead, stem, flags
 ├── settings/
-│   ├── Settings.kt              // immutable data class + defaults
-│   └── SettingsRepository.kt    // DataStore (Preferences) persistence
+│   └── SettingsRepository.kt    // DataStore preferences
 └── ui/
-    ├── App.kt                   // screen switching (training / settings / summary)
-    ├── training/{TrainingScreen.kt, TrainingViewModel.kt}
-    ├── settings/{SettingsScreen.kt, SettingsViewModel.kt}
-    └── theme/                   // existing theme files
+    ├── NoteTrainerApp.kt        // screen switch, permission launcher, keep-screen-on
+    ├── training/{TrainingScreen, TrainingViewModel, TrainingUiState}
+    ├── settings/SettingsScreen.kt
+    └── theme/                   // Color.kt (incl. StaffPaper/StaffInk), Theme.kt, Type.kt
 ```
+
+`app/src/debug/` holds a `StaffGalleryActivity` that renders every written note of the range — use it
+before touching staff geometry.
 
 ## Timing model (most important design decision)
 
