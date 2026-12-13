@@ -27,6 +27,16 @@ actually played, taking the E♭ transposition of the instrument into account.
 
 Gradle 9.6, AGP 9.5, Kotlin 2.2, Compose, `minSdk` 28, `compileSdk`/`targetSdk` 37.
 
+### Requirements
+
+Nothing here depends on a particular IDE, and no IDE settings are committed (`.idea/` is ignored).
+
+- **Android SDK** — point `ANDROID_HOME` at it, or create `local.properties` with `sdk.dir=/path/to/sdk`
+  (Android Studio writes this file itself; it is intentionally not in the repository).
+- **JDK** — no manual install needed: the build pins a toolchain
+  (`gradle/gradle-daemon-jvm.properties`) and downloads it through the foojay resolver.
+- A clean clone builds and tests green with `./gradlew :app:testDebugUnitTest :app:assembleDebug`.
+
 ## How it is put together
 
 ```

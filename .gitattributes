@@ -1,0 +1,19 @@
+# Normalise line endings so the checkout is identical on macOS, Linux and Windows.
+* text=auto eol=lf
+
+# Windows scripts must stay CRLF; the Unix launcher must stay LF (it is executed).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+gradlew text eol=lf
+
+# Binary artefacts are never line-ending converted.
+*.jar binary
+*.otf binary
+*.ttf binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.jks binary
+*.keystore binary
+*.hprof binary
