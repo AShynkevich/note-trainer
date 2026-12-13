@@ -13,24 +13,26 @@
         android:scaleX="0.72"
         android:scaleY="0.72">
 
-        <!-- Outer Workout Progress Arc: darkened so it reads on paper -->
-        <path
-            android:strokeWidth="14"
-            android:strokeLineCap="round"
-            android:pathData="M 102,142 A 196,196 0 0,1 436,186">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:startX="102"
-                    android:startY="142"
-                    android:endX="436"
-                    android:endY="186"
-                    android:type="linear">
-                    <item android:offset="0.0" android:color="#FF008F6B"/>
-                    <item android:offset="0.5" android:color="#FF0077A8"/>
-                    <item android:offset="1.0" android:color="#FFC2185B"/>
-                </gradient>
-            </aapt:attr>
-        </path>
+        <!-- Outer Workout Progress Arc: darkened so it reads on paper, and pulled inside the mask -->
+        <group android:pivotX="256" android:pivotY="256" android:scaleX="0.86" android:scaleY="0.86">
+            <path
+                android:strokeWidth="16"
+                android:strokeLineCap="round"
+                android:pathData="M 102,142 A 196,196 0 0,1 436,186">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:startX="102"
+                        android:startY="142"
+                        android:endX="436"
+                        android:endY="186"
+                        android:type="linear">
+                        <item android:offset="0.0" android:color="#FF008F6B"/>
+                        <item android:offset="0.5" android:color="#FF0077A8"/>
+                        <item android:offset="1.0" android:color="#FFC2185B"/>
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
 
         <!-- Barbell Steel Bar -->
         <path
