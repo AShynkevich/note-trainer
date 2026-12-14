@@ -40,14 +40,14 @@ The workflow runs the JVM tests, builds a signed release APK (`R8` shrinks it to
 `note-trainer-1.0.0.apk` to a GitHub Release. Manual runs (`workflow_dispatch`) build the APK and keep
 it as a workflow artifact without creating a release.
 
-Signing is read from `keystore.properties` (never committed). Add these repository secrets:
+Signing is read from `keystore.properties` (never committed). Two repository secrets are enough:
 
 | Secret | Value |
 |---|---|
 | `KEYSTORE_BASE64` | `base64 -i keystore/note-trainer-release.jks` |
-| `KEYSTORE_PASSWORD` | store password |
-| `KEY_ALIAS` | `note-trainer` |
-| `KEY_PASSWORD` | key password |
+| `KEYSTORE_PASSWORD` | the store password (`grep storePassword keystore.properties`) |
+
+The workflow reads the key alias from the keystore itself and uses the same password for the key.
 
 A local release build works the same way: create `keystore.properties` next to `settings.gradle.kts`.
 

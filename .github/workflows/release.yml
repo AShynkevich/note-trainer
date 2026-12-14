@@ -35,6 +35,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" >/dev/null 2>&1 || true
           "$SDKMANAGER" --list_installed | head -20
+
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run JVM tests
@@ -62,41 +63,38 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" >/dev/null 2>&1 || true
           "$SDKMANAGER" --list_installed | head -20
+
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Ensure SDK platform is installed
-        run: sdkmanager --install "platforms;android-37" "build-tools;37.0.0" || true
-
+      # Only two secrets are needed: the keystore and its password. The alias is read from the store,
+      # and this project uses the same password for the key, so there is nothing else to mistype.
       - name: Configure signing from secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error title=Signing secrets missing::Add repository secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD (see README)."
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error title=Signing secrets missing::Add repository secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD (see README)."
             exit 1
           fi
           mkdir -p keystore
           echo "$KEYSTORE_BASE64" | base64 -d > keystore/release.jks
+          echo "decoded $(wc -c < keystore/release.jks) bytes, sha256 $(sha256sum keystore/release.jks | cut -c1-16)"
+
+          ALIAS=$(keytool -list -keystore keystore/release.jks -storepass "$KEYSTORE_PASSWORD" 2>/dev/null \
+            | awk -F, '/PrivateKeyEntry/ {print $1; exit}')
+          if [ -z "$ALIAS" ]; then
+            echo "::error title=Keystore unusable::KEYSTORE_BASE64 or KEYSTORE_PASSWORD does not match; keytool cannot list a private key."
+            exit 1
+          fi
+          echo "key alias: $ALIAS"
+
           {
             echo "storeFile=keystore/release.jks"
             echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
           } > keystore.properties
-
-      - name: Verify keystore
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          if ! keytool -list -keystore keystore/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-            echo "::error title=Keystore unusable::KEYSTORE_BASE64, KEYSTORE_PASSWORD or KEY_ALIAS do not match: keytool cannot open the store."
-            exit 1
-          fi
-          echo "keystore ok"
 
       - name: Build release APK
         run: |
