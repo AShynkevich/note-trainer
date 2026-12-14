@@ -13,6 +13,7 @@ music math, audio timing, or rendering.
 @docs/ARCHITECTURE.md
 @docs/ROADMAP.md
 @docs/DECISIONS.md
+@rules/kotlin-conventions.md
 
 ---
 
@@ -123,6 +124,11 @@ Hard rules:
    removed at the owner's request.
 
 ## Conventions
+
+The Kotlin rules in `rules/kotlin-conventions.md` are non-negotiable: idiomatic Kotlin only, a 250-line
+target with a hard limit of 300 per file, no dead code in the code you touch, and every screen verified
+in both orientations in both rotation directions. Run `rules/check-file-length.sh` before finishing a
+change that touched a large file.
 
 - Kotlin official style, 4-space indent, trailing commas, no wildcard imports.
 - Compose: `Modifier` as the first optional parameter, `@Preview` for every screen, Material 3 tokens
