@@ -30,8 +30,8 @@ class SessionScorerTest {
         scorer.start(Saxophone.ALTO, anyOctaveMatch = false)
         scorer.onNoteStarted(writtenC5)
 
-        val first = scorer.onReading(reading(63))!!
-        val second = scorer.onReading(reading(63))!!
+        val first = requireNotNull(scorer.onReading(reading(63)))
+        val second = requireNotNull(scorer.onReading(reading(63)))
 
         assertTrue(first.countedHit)
         assertFalse("the same note must not score twice", second.countedHit)
@@ -64,7 +64,7 @@ class SessionScorerTest {
         scorer.start(Saxophone.ALTO, anyOctaveMatch = false)
         scorer.onNoteStarted(writtenC5)
 
-        val outcome = scorer.onReading(reading(72))!!
+        val outcome = requireNotNull(scorer.onReading(reading(72)))
 
         assertEquals(Verdict.WRONG_NOTE, outcome.grade.verdict)
         assertFalse(outcome.countedHit)

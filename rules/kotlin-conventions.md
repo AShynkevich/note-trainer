@@ -48,7 +48,9 @@ Write what a Kotlin developer would write, not a translation of Java.
 - Stringly-typed APIs where an enum, `value class` or sealed type exists.
 - Comments that restate the code; missing comments where the "why" is non-obvious.
 
-**Verify:** read the diff; enable the `detekt` `style` and `potential-bugs` rule sets.
+**Verify:** read the diff; `rules/check-kotlin-rules.sh` covers the mechanical part (wildcard imports,
+`!!`, `GlobalScope`, `printStackTrace`, `System.out`, `Thread.sleep` in app code); detekt's `style` and
+`potential-bugs` rule sets cover the rest.
 
 ---
 
@@ -60,7 +62,9 @@ Write what a Kotlin developer would write, not a translation of Java.
   hides two or three concerns: screen layout vs. section composables, state machine vs. state holder,
   platform glue vs. domain logic.
 - A file that crosses ~220 while you are editing it should be split in the same change, not "later".
-- Enforced by `rules/check-file-length.sh` (warn > 250, fail > 300) in CI or a pre-commit hook.
+- Enforced by `rules/check-kotlin-rules.sh` (warn > 250, fail > 300) in CI, and — in Claude Code — by
+  the `PostToolUse` hook in `.claude/settings.json`, which checks the edited file right after a write and
+  exits with code 2 so the error goes straight back to the agent.
 
 ---
 
@@ -75,8 +79,9 @@ files — that turns a small change into an unreviewable one.
 - If a symbol is used only by tests, keep it `internal` and say so, rather than making it public.
 - Prefer deleting to `@Suppress("unused")`; when suppression is unavoidable, add the reason.
 
-**Verify:** detekt `UnusedPrivateMember`, `UnusedPrivateProperty`, `UnusedParameter`;
-ktlint `no-unused-imports`; Android lint `UnusedResources`.
+**Verify:** unused imports are mechanical (`rules/check-kotlin-rules.sh`); unused declarations need
+`detekt UnusedPrivateMember/UnusedPrivateProperty/UnusedParameter`; resources need Android lint
+`UnusedResources`.
 
 ---
 
@@ -115,9 +120,9 @@ containers and missing `weight` usually break.
 
 | Rule | Text | Machine |
 |---|---|---|
-| R1 | this file + review | detekt `style`, `potential-bugs`; Android lint |
-| R2 | this file | `rules/check-file-length.sh` (CI / pre-commit) |
-| R3 | this file + review | detekt `UnusedPrivateMember`/`Property`/`Parameter`; ktlint `no-unused-imports`; lint `UnusedResources` |
+| R1 | this file + review | `rules/check-kotlin-rules.sh` (mechanical subset); detekt `style`/`potential-bugs`; Android lint |
+| R2 | this file | `rules/check-kotlin-rules.sh` (CI) and the `PostToolUse` hook in `.claude/settings.json` |
+| R3 | this file + review | `rules/check-kotlin-rules.sh` (unused imports); detekt `UnusedPrivateMember`/`Property`/`Parameter`; lint `UnusedResources` |
 | R4 | this file | orientation-qualified screenshot tests; instrumented rotation test |
 
 Text rules are advisory; anything a tool can check should be checked by the tool, in CI, on the merge

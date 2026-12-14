@@ -7,7 +7,6 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,11 +44,16 @@ class YinPitchDetectorTest {
         }
     }
 
+    private fun detect(
+        samples: ShortArray,
+        using: YinPitchDetector = detector,
+    ): PitchReading = requireNotNull(using.detect(samples)) { "expected a pitch, got silence" }
+
     @Test
     fun `detects A4 within a few cents`() {
-        val reading = detector.detect(sine(440.0))
-        assertNotNull(reading)
-        assertEquals(440.0, reading!!.frequencyHz, 0.5)
+        val reading = detect(sine(440.0))
+
+        assertEquals(440.0, reading.frequencyHz, 0.5)
         assertEquals(69, reading.midi)
         assertTrue("cents=${reading.cents}", abs(reading.cents) < 2.0)
     }
@@ -57,42 +61,38 @@ class YinPitchDetectorTest {
     @Test
     fun `detects the lowest concert note of the alto sax`() {
         // Written Bb3 sounds Db3 = 138.59 Hz.
-        val reading = detector.detect(sine(138.59))
-        assertNotNull(reading)
-        assertEquals(49, reading!!.midi)
+        val reading = detect(sine(138.59))
+
+        assertEquals(49, reading.midi)
         assertEquals(138.59, reading.frequencyHz, 0.5)
     }
 
     @Test
     fun `detects the top of the range`() {
-        val reading = detector.detect(sine(880.0))
-        assertNotNull(reading)
-        assertEquals(81, reading!!.midi) // A5 concert
+        assertEquals(81, detect(sine(880.0)).midi) // A5 concert
     }
 
     @Test
     fun `reports a sharp reading as positive cents`() {
         val sharp = 440.0 * 2.0.pow(25.0 / 1200.0)
-        val reading = detector.detect(sine(sharp))
-        assertNotNull(reading)
-        assertEquals(25.0, reading!!.cents, 2.0)
+        val reading = detect(sine(sharp))
+
+        assertEquals(25.0, reading.cents, 2.0)
         assertTrue(reading.cents > 0)
     }
 
     @Test
     fun `harmonic rich tone does not produce an octave error`() {
         // Bb3 concert (written G5 on alto).
-        val reading = detector.detect(harmonicTone(Pitch.frequencyOf(58)))
-        assertNotNull(reading)
-        assertEquals(58, reading!!.midi)
+        val reading = detect(harmonicTone(Pitch.frequencyOf(58)))
+
+        assertEquals(58, reading.midi)
         assertEquals(Pitch.frequencyOf(58), reading.frequencyHz, 1.0)
     }
 
     @Test
     fun `quiet signal is still detected`() {
-        val reading = detector.detect(sine(440.0, amplitude = 0.002))
-        assertNotNull(reading)
-        assertEquals(69, reading!!.midi)
+        assertEquals(69, detect(sine(440.0, amplitude = 0.002)).midi)
     }
 
     @Test
@@ -115,14 +115,13 @@ class YinPitchDetectorTest {
         val buffer = ShortArray(YinPitchDetector.ANALYSIS_SAMPLES) { index ->
             (sin(2.0 * PI * 440.0 * index / 44_100) * 0.5 * Short.MAX_VALUE).toInt().toShort()
         }
-        val reading = other.detect(buffer)
-        assertNotNull(reading)
-        assertEquals(440.0, reading!!.frequencyHz, 1.0)
+
+        assertEquals(440.0, detect(buffer, using = other).frequencyHz, 1.0)
     }
 
     @Test
     fun `rms measures amplitude correctly`() {
-        // A full-scale square-ish signal of +-1 has RMS 1; a sine of amplitude a has a/sqrt(2).
+        // A sine of amplitude a has RMS a/sqrt(2).
         val quiet = sine(440.0, amplitude = 0.1)
         assertEquals(0.1 / kotlin.math.sqrt(2.0), YinPitchDetector.rms(quiet), 0.005)
     }

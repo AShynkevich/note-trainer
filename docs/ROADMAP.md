@@ -1,8 +1,32 @@
 # Roadmap
 
 Ship in **vertical slices** — each phase must be usable/demoable on a device before the next starts.
-Every phase ends with: `assembleDebug` green, new music logic covered by unit tests, `CLAUDE.md`
-"Current state" updated if the structure changed.
+Every phase ends with: `assembleDebug` green, new music logic covered by unit tests, and the status
+section below updated if the structure changed.
+
+## Status (2026-12-14)
+
+Built and verified:
+
+- `music/` — pitch, notes, durations, meters, transposition, staff geometry, generator, timeline.
+- `audio/` — `MetronomeEngine` (sample-accurate clock), `ClickSynth`, `AudioOutput`, `YinPitchDetector`,
+  `MicrophoneController`.
+- `training/` — `TrainingConfig`, `PracticePlan`, `AnswerGrader`, `SessionScorer`.
+- `staff/` — `StaffCanvas` (Compose Canvas; clef and accidentals are Bravura glyphs).
+- `ui/` — training and settings screens (portrait and landscape), `TrainingViewModel`, `AppContainer`,
+  DataStore settings, in-app language switch.
+- On hardware: click spacing at 60 BPM (999.97 ms mean, no drift), note advance, count-in, settings
+  persistence, microphone capture (`AudioRecord`, `source=UNPROCESSED`), YIN on a synthetic 440 Hz tone
+  (±0.16 cent).
+- Covered by tests: scoring and reducers on the JVM, staff geometry on rendered pixels, capture
+  lifecycle on a device.
+
+Known gaps — do not pretend otherwise:
+
+- Grading is **not** verified against a real saxophone (attack transient, quiet playing, intonation).
+- No audio-focus loss handling and no background/foreground-service metronome.
+- No input/output latency compensation, no session history, no ear-training mode.
+- Tablet two-pane layout is not designed; landscape on a phone works.
 
 ## P0 — Foundation ✅ done
 - `git init` + baseline commit.
