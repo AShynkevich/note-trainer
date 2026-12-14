@@ -20,3 +20,7 @@ local.properties
 
 # Heap dumps and other local artefacts
 *.hprof
+
+# Release signing material
+keystore.properties
+keystore/

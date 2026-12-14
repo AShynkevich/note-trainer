@@ -27,6 +27,30 @@ actually played, taking the E♭ transposition of the instrument into account.
 
 Gradle 9.6, AGP 9.5, Kotlin 2.2, Compose, `minSdk` 28, `compileSdk`/`targetSdk` 37.
 
+### Releases
+
+Tagged builds are produced by GitHub Actions (`.github/workflows/release.yml`):
+
+```bash
+git tag -a v1.0.0 -m "Note Trainer 1.0.0"
+git push origin v1.0.0
+```
+
+The workflow runs the JVM tests, builds a signed release APK (`R8` shrinks it to ~3 MB) and attaches
+`note-trainer-1.0.0.apk` to a GitHub Release. Manual runs (`workflow_dispatch`) build the APK and keep
+it as a workflow artifact without creating a release.
+
+Signing is read from `keystore.properties` (never committed). Add these repository secrets:
+
+| Secret | Value |
+|---|---|
+| `KEYSTORE_BASE64` | `base64 -i keystore/note-trainer-release.jks` |
+| `KEYSTORE_PASSWORD` | store password |
+| `KEY_ALIAS` | `note-trainer` |
+| `KEY_PASSWORD` | key password |
+
+A local release build works the same way: create `keystore.properties` next to `settings.gradle.kts`.
+
 ### Requirements
 
 Nothing here depends on a particular IDE, and no IDE settings are committed (`.idea/` is ignored).
