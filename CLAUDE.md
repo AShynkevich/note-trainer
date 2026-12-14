@@ -149,6 +149,14 @@ in repository secrets on CI — never in git. Current version: 1.0.0 (versionCod
 Before reporting a feature as finished: build + unit tests green, and music-math changes covered by
 tests in `app/src/test/java/...`.
 
+## Git workflow
+
+- **Commit only to the branch that is checked out.** Never move or push `main` from an agent session —
+  `main` changes only through a merged pull request.
+- Push the working branch (`git push -u origin <branch>`) so the work is backed up, then open a PR.
+- Tags (`v*`) are created on `main` after the merge; the release workflow signs and publishes the APK.
+- `main` is protected on GitHub: PR required, status checks required, force pushes blocked.
+
 ## Working style for this repo
 
 - **Small vertical slices.** Land "staff renders one note with ledger lines" before adding the
