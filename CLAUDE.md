@@ -68,7 +68,7 @@ Random note selection must avoid trivial repeats (no same note twice in a row wh
 
 | Thing | Value |
 |---|---|
-| Gradle | 9.6.0 (wrapper), config cache + build cache enabled |
+| Gradle | 9.9.4 (wrapper), config cache + build cache enabled |
 | Gradle daemon JVM | pinned to **toolchain 25** via `gradle/gradle-daemon-jvm.properties` |
 | AGP | **9.5.3** |
 | Kotlin | 2.2.10, `kotlin.code.style=official` |

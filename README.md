@@ -25,7 +25,7 @@ actually played, taking the E♭ transposition of the instrument into account.
 ./gradlew :app:connectedDebugAndroidTest  # staff pixels + microphone smoke test (device)
 ```
 
-Gradle 9.6, AGP 9.5, Kotlin 2.2, Compose, `minSdk` 28, `compileSdk`/`targetSdk` 37.
+Gradle 9.9.4, AGP 9.5, Kotlin 2.2, Compose, `minSdk` 28, `compileSdk`/`targetSdk` 37.
 
 ### Releases
 
