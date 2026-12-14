@@ -40,6 +40,19 @@ The workflow runs the JVM tests, builds a signed release APK (`R8` shrinks it to
 `note-trainer-1.0.0.apk` to a GitHub Release. Manual runs (`workflow_dispatch`) build the APK and keep
 it as a workflow artifact without creating a release.
 
+Instrumented tests (staff pixels, microphone smoke) run on a headless emulator in a separate reusable
+workflow, `.github/workflows/instrumented-tests.yml`. In `release.yml` it is a single block:
+
+```yaml
+  instrumented:
+    name: Instrumented tests
+    needs: test
+    uses: ./.github/workflows/instrumented-tests.yml
+```
+
+Comment that block out to skip the emulator entirely; the release job deliberately does not depend on
+it. The same workflow can be started on its own from Actions → *Instrumented tests* → Run workflow.
+
 Signing is read from `keystore.properties` (never committed). Two repository secrets are enough:
 
 | Secret | Value |

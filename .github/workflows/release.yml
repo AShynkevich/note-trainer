@@ -41,6 +41,15 @@ jobs:
       - name: Run JVM tests
         run: ./gradlew :app:testDebugUnitTest --console=plain
 
+  # --- Instrumented tests on an emulator -------------------------------------
+  # Defined in .github/workflows/instrumented-tests.yml. Comment out this block
+  # to skip them (the release job does not depend on it on purpose).
+  instrumented:
+    name: Instrumented tests
+    needs: test
+    uses: ./.github/workflows/instrumented-tests.yml
+  # ---------------------------------------------------------------------------
+
   release:
     name: Signed release APK
     needs: test
