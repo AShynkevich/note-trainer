@@ -137,9 +137,14 @@ Hard rules:
 ```bash
 ./gradlew :app:testDebugUnitTest     # JVM tests (music core) — must pass before "done"
 ./gradlew :app:assembleDebug         # build
+./gradlew :app:assembleRelease       # R8 release; signed when keystore.properties exists
 ./gradlew :app:lintDebug             # lint
 ./gradlew :app:connectedDebugAndroidTest  # device tests (mic/metronome only)
 ```
+
+Releasing: `.github/workflows/release.yml` runs the JVM tests, builds a signed APK and publishes a
+GitHub Release on `v*` tags. Signing material lives in `keystore.properties` + `keystore/` locally and
+in repository secrets on CI — never in git. Current version: 1.0.0 (versionCode 1).
 
 Before reporting a feature as finished: build + unit tests green, and music-math changes covered by
 tests in `app/src/test/java/...`.
