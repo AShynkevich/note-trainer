@@ -79,7 +79,9 @@ jobs:
           fi
           mkdir -p keystore
           echo "$KEYSTORE_BASE64" | base64 -d > keystore/release.jks
-          echo "decoded $(wc -c < keystore/release.jks) bytes, sha256 $(sha256sum keystore/release.jks | cut -c1-16)"
+          digest="decoded $(wc -c < keystore/release.jks) bytes, sha256 $(sha256sum keystore/release.jks | cut -c1-16)"
+          echo "$digest"
+          echo "::notice title=Keystore digest::$digest"
 
           ALIAS=$(keytool -list -keystore keystore/release.jks -storepass "$KEYSTORE_PASSWORD" 2>/dev/null \
             | awk -F, '/PrivateKeyEntry/ {print $1; exit}')
