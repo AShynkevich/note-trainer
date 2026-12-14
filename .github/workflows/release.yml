@@ -87,8 +87,26 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
+      - name: Verify keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if ! keytool -list -keystore keystore/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error title=Keystore unusable::KEYSTORE_BASE64, KEYSTORE_PASSWORD or KEY_ALIAS do not match: keytool cannot open the store."
+            exit 1
+          fi
+          echo "keystore ok"
+
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --console=plain 2>&1 | tee gradle-release.log
+          status=$?
+          if [ $status -ne 0 ]; then
+            echo "::error title=Gradle failure::$(grep -m1 -E '^e: |What went wrong' -A8 gradle-release.log | tr '\n' ' ' | cut -c1-900)"
+            exit $status
+          fi
 
       - name: Collect APK
         run: |
