@@ -38,6 +38,7 @@ internal class PracticeRunner(
             meter = config.timeSignature,
             steps = steps,
             countInBars = config.countInBars,
+            sessionBars = config.sessionBars,
         )
     }
 

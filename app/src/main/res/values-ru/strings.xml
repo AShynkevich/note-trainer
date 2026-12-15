@@ -8,6 +8,7 @@
     <string name="action_stop">Стоп</string>
     <string name="label_next">Далее</string>
     <string name="label_tempo">Темп</string>
+    <string name="label_session_length">Длительность тренировки</string>
     <string name="label_tact">Такт</string>
     <string name="label_octaves">Октавы</string>
     <string name="label_durations">Длительности</string>
@@ -15,6 +16,12 @@
     <string name="label_microphone">Микрофон</string>
     <string name="label_any_octave">Любая октава</string>
     <string name="label_count_in">Отсчёт перед стартом</string>
+    <plurals name="session_bars">
+        <item quantity="one">%1$d такт</item>
+        <item quantity="few">%1$d такта</item>
+        <item quantity="many">%1$d тактов</item>
+        <item quantity="other">%1$d такта</item>
+    </plurals>
     <plurals name="count_in_bars">
         <item quantity="one">%1$d такт</item>
         <item quantity="few">%1$d такта</item>
@@ -31,6 +38,7 @@
     <string name="label_listening">Слушаю…</string>
     <string name="label_mic_off">Микрофон выключен</string>
     <string name="label_mic_denied">Нет доступа к микрофону</string>
+    <string name="label_mic_hint">Сыграйте ноту — покажу, что слышу</string>
     <string name="label_mic_unavailable">Микрофон недоступен</string>
 
     <string name="label_finished">Сессия завершена</string>
@@ -43,7 +51,7 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_russian" translatable="false">Русский</string>
     <string name="label_bpm_value">%1$d BPM</string>
-    <string name="label_bar">Такт %1$d</string>
+    <string name="label_bar">Такт %1$d / %2$d</string>
     <string name="label_settings_note">Изменения применяются со следующего запуска</string>
 
     <string name="verdict_correct">Верно</string>

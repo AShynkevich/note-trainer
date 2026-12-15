@@ -74,6 +74,26 @@ internal fun TempoSection(config: TrainingConfig, onBpmChange: (Int) -> Unit) {
 }
 
 @Composable
+internal fun SessionLengthSection(config: TrainingConfig, onSessionBarsChange: (Int) -> Unit) {
+    var bars by remember(config.sessionBars) { mutableFloatStateOf(config.sessionBars.toFloat()) }
+
+    Section(stringResource(R.string.label_session_length)) {
+        Text(
+            text = pluralStringResource(R.plurals.session_bars, bars.roundToInt(), bars.roundToInt()),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Slider(
+            value = bars,
+            onValueChange = { bars = it },
+            onValueChangeFinished = { onSessionBarsChange(bars.roundToInt()) },
+            valueRange = TrainingConfig.MIN_SESSION_BARS.toFloat()..
+                TrainingConfig.MAX_SESSION_BARS.toFloat(),
+            steps = TrainingConfig.MAX_SESSION_BARS - TrainingConfig.MIN_SESSION_BARS - 1,
+        )
+    }
+}
+
+@Composable
 internal fun TimeSignatureSection(
     config: TrainingConfig,
     onTimeSignatureChange: (TimeSignature) -> Unit,

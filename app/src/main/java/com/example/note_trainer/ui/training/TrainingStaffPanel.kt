@@ -1,5 +1,6 @@
 package com.example.note_trainer.ui.training
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,7 +23,9 @@ import com.example.note_trainer.R
 import com.example.note_trainer.staff.DEFAULT_STEP_RANGE
 import com.example.note_trainer.staff.StaffView
 import com.example.note_trainer.ui.isRussianUi
+import com.example.note_trainer.ui.theme.StaffInk
 import com.example.note_trainer.ui.theme.StaffPaper
+import com.example.note_trainer.ui.theme.SuccessGreen
 
 /** Paper-coloured card holding the staff; the caller decides how it fills the available space. */
 @Composable
@@ -32,12 +36,17 @@ internal fun StaffPanel(state: TrainingUiState, modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(18.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
     ) {
+        val inkColor by animateColorAsState(
+            targetValue = if (state.noteHit) SuccessGreen else StaffInk,
+            label = "staffInk",
+        )
         StaffView(
             note = state.currentNote,
             stepRange = state.staffStepRange(),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp),
+            inkColor = inkColor,
         )
     }
 }

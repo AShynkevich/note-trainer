@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -47,6 +48,7 @@ fun StaffView(
     modifier: Modifier = Modifier,
     /** Vertical window in staff steps (half-spaces) from the bottom line; 0 is E4, 8 is F5. */
     stepRange: IntRange = DEFAULT_STEP_RANGE,
+    inkColor: Color = StaffInk,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val bravura = remember { FontFamily(Font(R.font.bravura)) }
@@ -61,10 +63,10 @@ fun StaffView(
 
         fun yOf(step: Int): Float = bottomLineY - step * s / 2f
 
-        drawStaff(s, bottomLineY)
+        drawStaff(s, bottomLineY, inkColor)
 
         val glyphSizeSp = (GLYPH_EM_SPANS * s / (density * fontScale)).sp
-        val clefStyle = TextStyle(fontFamily = bravura, fontSize = glyphSizeSp, color = StaffInk)
+        val clefStyle = TextStyle(fontFamily = bravura, fontSize = glyphSizeSp, color = inkColor)
         val clefLayout = textMeasurer.measure(AnnotatedString(CLEF_GLYPH), style = clefStyle)
         drawText(
             textLayoutResult = clefLayout,
@@ -77,6 +79,7 @@ fun StaffView(
                 centerX = size.width * NOTE_X_FRACTION,
                 centerY = yOf(note.staffStep),
                 s = s,
+                inkColor = inkColor,
                 noteY = ::yOf,
                 accidentalLayout = note.accidental
                     .takeIf { it != Accidental.NATURAL }
@@ -91,19 +94,19 @@ fun StaffView(
     }
 }
 
-private fun DrawScope.drawStaff(s: Float, bottomLineY: Float) {
+private fun DrawScope.drawStaff(s: Float, bottomLineY: Float, inkColor: Color) {
     val strokeWidth = (0.09f * s).coerceAtLeast(1f)
     val left = 0.4f * s
     val right = size.width - 0.4f * s
 
     repeat(StaffPosition.LINE_COUNT) { index ->
         val y = bottomLineY - index * s
-        drawLine(StaffInk, Offset(left, y), Offset(right, y), strokeWidth)
+        drawLine(inkColor, Offset(left, y), Offset(right, y), strokeWidth)
     }
 
     // Final bar line.
     drawLine(
-        color = StaffInk,
+        color = inkColor,
         start = Offset(right - s, bottomLineY - 4 * s),
         end = Offset(right - s, bottomLineY),
         strokeWidth = strokeWidth * 2.2f,
@@ -115,6 +118,7 @@ private fun DrawScope.drawNote(
     centerX: Float,
     centerY: Float,
     s: Float,
+    inkColor: Color,
     noteY: (Int) -> Float,
     accidentalLayout: TextLayoutResult?,
 ) {
@@ -123,7 +127,7 @@ private fun DrawScope.drawNote(
     note.ledgerSteps.forEach { step ->
         val y = noteY(step)
         drawLine(
-            color = StaffInk,
+            color = inkColor,
             start = Offset(centerX - ledgerHalfWidth, y),
             end = Offset(centerX + ledgerHalfWidth, y),
             strokeWidth = (0.09f * s).coerceAtLeast(1f),
@@ -152,13 +156,13 @@ private fun DrawScope.drawNote(
         if (note.duration.isHollow) {
             drawOval(color = StaffPaper, topLeft = headTopLeft, size = headSize)
             drawOval(
-                color = StaffInk,
+                color = inkColor,
                 topLeft = headTopLeft,
                 size = headSize,
                 style = Stroke(width = 0.13f * s),
             )
         } else {
-            drawOval(color = StaffInk, topLeft = headTopLeft, size = headSize)
+            drawOval(color = inkColor, topLeft = headTopLeft, size = headSize)
         }
     }
 
@@ -170,7 +174,7 @@ private fun DrawScope.drawNote(
     val stemEndY = if (stemDown) centerY + stemLength else centerY - stemLength
 
     drawLine(
-        color = StaffInk,
+        color = inkColor,
         start = Offset(stemX, centerY),
         end = Offset(stemX, stemEndY),
         strokeWidth = (0.1f * s).coerceAtLeast(1f),
@@ -182,13 +186,13 @@ private fun DrawScope.drawNote(
             x = stemX,
             startY = stemEndY,
             stemDown = stemDown,
-            count = note.duration.flags,
-            s = s,
-        )
+            count = note.duration.flags, s = s, inkColor = inkColor)
     }
 }
 
-private fun DrawScope.drawFlags(x: Float, startY: Float, stemDown: Boolean, count: Int, s: Float) {
+private fun DrawScope.drawFlags(
+    x: Float, startY: Float, stemDown: Boolean, count: Int, s: Float, inkColor: Color,
+) {
     val stroke = (0.14f * s).coerceAtLeast(1.2f)
     val verticalSign = if (stemDown) -1f else 1f
     val horizontalSign = if (stemDown) -1f else 1f
@@ -206,7 +210,7 @@ private fun DrawScope.drawFlags(x: Float, startY: Float, stemDown: Boolean, coun
                 y + verticalSign * 1.62f * s,
             )
         }
-        drawPath(path, color = StaffInk, style = Stroke(width = stroke, cap = StrokeCap.Round))
+        drawPath(path, color = inkColor, style = Stroke(width = stroke, cap = StrokeCap.Round))
     }
 }
 

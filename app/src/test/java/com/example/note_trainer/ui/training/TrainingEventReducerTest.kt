@@ -82,6 +82,39 @@ class TrainingEventReducerTest {
     }
 
     @Test
+    fun `a hit keeps the current note highlighted`() {
+        val afterHit = state.reduceReading(
+            reading = PitchReading(440.0, 69, 0.0, 1.0),
+            grade = Grade(Verdict.CORRECT, 0.0, "C5"),
+            countedHit = true,
+        )
+        val afterNoise = afterHit.reduceReading(
+            reading = PitchReading(440.0, 69, 0.0, 1.0),
+            grade = Grade(Verdict.WRONG_NOTE, 0.0, "A4"),
+            countedHit = false,
+        )
+        val nextNote = afterNoise.reduceNoteStarted(WrittenNote.of(67), WrittenNote.of(71))
+
+        assertEquals(true, afterHit.noteHit)
+        assertEquals(true, afterNoise.noteHit)
+        assertEquals(false, nextNote.noteHit)
+    }
+
+    @Test
+    fun `session bar excludes count-in bars`() {
+        val withCountIn = state.copy(
+            config = state.config.copy(countInBars = 1, sessionBars = 20),
+        )
+        val firstRealBar = withCountIn
+            .reduceClick(click(bar = 0, beat = 3, countIn = true))
+            .reduceClick(click(bar = 1, beat = 0))
+        val secondRealBar = firstRealBar.reduceClick(click(bar = 2, beat = 0))
+
+        assertEquals(1, firstRealBar.sessionBar)
+        assertEquals(2, secondRealBar.sessionBar)
+    }
+
+    @Test
     fun `a miss increments misses only`() {
         val after = state.reduceMiss()
 

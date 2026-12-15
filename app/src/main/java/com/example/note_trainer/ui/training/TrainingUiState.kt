@@ -29,9 +29,15 @@ data class TrainingUiState(
     val stats: PracticeStats = PracticeStats(),
     val reading: PitchReading? = null,
     val grade: Grade? = null,
+    /** True once the current note has been played correctly; keeps the staff green until the next note. */
+    val noteHit: Boolean = false,
     val micStatus: MicStatus = MicStatus.OFF,
+    /** Live microphone input level, 0..1, for the level bar; 0 when not listening. */
+    val micLevel: Float = 0f,
     @StringRes val message: Int? = null,
 ) {
     val isActive: Boolean get() = phase != PracticePhase.IDLE
     val isRunning: Boolean get() = phase == PracticePhase.RUNNING
+    /** 1-based bar inside the drill, excluding the count-in bars. */
+    val sessionBar: Int get() = (bar - config.countInBars).coerceAtLeast(0) + 1
 }

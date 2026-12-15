@@ -12,6 +12,8 @@ import com.example.note_trainer.music.WrittenNote
  */
 data class TrainingConfig(
     val bpm: Int = 60,
+    /** How many bars the drill plays before finishing on its own (10..50). */
+    val sessionBars: Int = DEFAULT_SESSION_BARS,
     val timeSignature: TimeSignature = TimeSignature.FOUR_FOUR,
     /** Written octaves to train (3..6). Clamped to the saxophone's written range. */
     val octaves: Set<Int> = setOf(4, 5),
@@ -33,6 +35,7 @@ data class TrainingConfig(
         val safeDurations = durations.ifEmpty { setOf(NoteDuration.QUARTER) }
         return copy(
             bpm = bpm.coerceIn(MIN_BPM, MAX_BPM),
+            sessionBars = sessionBars.coerceIn(MIN_SESSION_BARS, MAX_SESSION_BARS),
             octaves = safeOctaves,
             durations = safeDurations,
             countInBars = countInBars.coerceIn(0, MAX_COUNT_IN_BARS),
@@ -53,8 +56,11 @@ data class TrainingConfig(
     }
 
     companion object {
-        const val MIN_BPM: Int = 40
+        const val MIN_BPM: Int = 20
         const val MAX_BPM: Int = 208
+        const val MIN_SESSION_BARS: Int = 10
+        const val MAX_SESSION_BARS: Int = 50
+        const val DEFAULT_SESSION_BARS: Int = 20
         const val MAX_COUNT_IN_BARS: Int = 2
     }
 }

@@ -34,6 +34,7 @@ fun SettingsScreen(
     state: TrainingUiState,
     onBack: () -> Unit,
     onBpmChange: (Int) -> Unit,
+    onSessionBarsChange: (Int) -> Unit,
     onTimeSignatureChange: (TimeSignature) -> Unit,
     onToggleOctave: (Int) -> Unit,
     onToggleDuration: (NoteDuration) -> Unit,
@@ -55,6 +56,7 @@ fun SettingsScreen(
         SettingsHeader(onBack)
 
         TempoSection(config, onBpmChange)
+        SessionLengthSection(config, onSessionBarsChange)
 
         HorizontalDivider()
 
@@ -138,6 +140,7 @@ private fun SettingsScreenPreview() {
             state = TrainingUiState(config = TrainingConfig(microphoneEnabled = true)),
             onBack = {},
             onBpmChange = {},
+            onSessionBarsChange = {},
             onTimeSignatureChange = {},
             onToggleOctave = {},
             onToggleDuration = {},

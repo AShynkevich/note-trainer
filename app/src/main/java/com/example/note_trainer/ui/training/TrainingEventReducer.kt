@@ -35,6 +35,7 @@ internal fun TrainingUiState.reduceNoteStarted(
     nextNote = nextNote,
     phase = PracticePhase.RUNNING,
     grade = null,
+    noteHit = false,
     countIn = false,
     countInRemaining = 0,
 )
@@ -46,6 +47,7 @@ internal fun TrainingUiState.reduceReading(
 ): TrainingUiState = copy(
     reading = reading,
     grade = grade,
+    noteHit = noteHit || countedHit,
     stats = if (countedHit) stats.copy(hits = stats.hits + 1) else stats,
 )
 

@@ -10,6 +10,7 @@ import android.media.MediaRecorder
 import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * Microphone capture for pitch verification.
@@ -34,14 +35,18 @@ class MicrophoneController(
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    fun start(onReading: (PitchReading) -> Unit, onError: (String) -> Unit) {
+    fun start(
+        onReading: (PitchReading) -> Unit,
+        onError: (String) -> Unit,
+        onLevel: (Double) -> Unit = {},
+    ) {
         if (running) return
         if (!hasPermission()) {
             onError("missing RECORD_AUDIO permission")
             return
         }
         running = true
-        val worker = Thread({ loop(onReading, onError) }, "mic-input")
+        val worker = Thread({ loop(onReading, onError, onLevel) }, "mic-input")
         worker.isDaemon = true
         thread = worker
         worker.start()
@@ -56,7 +61,11 @@ class MicrophoneController(
         record = null
     }
 
-    private fun loop(onReading: (PitchReading) -> Unit, onError: (String) -> Unit) {
+    private fun loop(
+        onReading: (PitchReading) -> Unit,
+        onError: (String) -> Unit,
+        onLevel: (Double) -> Unit,
+    ) {
         val minBufferSize = AudioRecord.getMinBufferSize(
             sampleRate,
             AudioFormat.CHANNEL_IN_MONO,
@@ -78,7 +87,12 @@ class MicrophoneController(
 
         record = audioRecord
         val detector = YinPitchDetector(sampleRate)
+        val filter = StablePitchFilter()
+        val settleHops = ((ATTACK_HOLDOFF_SECONDS * sampleRate) / HOP_FRAMES).roundToInt()
+            .coerceAtLeast(1)
         val window = ShortArray(YinPitchDetector.ANALYSIS_SAMPLES)
+        var silent = true
+        var holdoffHops = 0
 
         try {
             audioRecord.startRecording()
@@ -89,15 +103,30 @@ class MicrophoneController(
                 if (read <= 0) continue
 
                 val level = YinPitchDetector.rms(window)
+                onLevel(level)
                 if (Log.isLoggable(TAG, Log.DEBUG)) {
                     Log.d(TAG, "rms=%.4f".format(level))
                 }
-                if (level < rmsGate) continue
-                val reading = detector.detect(window)
+                if (level < rmsGate) {
+                    silent = true
+                    filter.reset()
+                    continue
+                }
+                if (silent) {
+                    silent = false
+                    holdoffHops = settleHops
+                    filter.reset()
+                }
+                if (holdoffHops > 0) {
+                    holdoffHops--
+                    continue
+                }
+                val reading = filter.accept(detector.detect(window))
                 if (Log.isLoggable(TAG, Log.DEBUG)) {
                     Log.d(TAG, "level=%.4f reading=$reading".format(level))
                 }
-                reading?.let(onReading)            }
+                reading?.let(onReading)
+            }
         } catch (error: Throwable) {
             onError(error.message ?: "microphone failure")
         } finally {
@@ -142,6 +171,9 @@ class MicrophoneController(
 
     private companion object {
         const val HOP_FRAMES = 512
+
+        /** The first ~50 ms of a sax note is attack noise, not the played pitch (see docs/DOMAIN.md). */
+        const val ATTACK_HOLDOFF_SECONDS = 0.05
 
         /** Enable with: adb shell setprop log.tag.Mic DEBUG */
         const val TAG = "Mic"

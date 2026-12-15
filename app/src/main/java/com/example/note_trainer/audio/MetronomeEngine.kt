@@ -58,6 +58,7 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
         meter: TimeSignature,
         steps: List<NoteStep>,
         countInBars: Int = 0,
+        sessionBars: Int = 0,
     ) {
         require(bpm in MIN_BPM..MAX_BPM) { "bpm out of range: $bpm" }
         stop()
@@ -73,7 +74,7 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
                 )
                 try {
                     audioOutput.start()
-                    runLoop(audioOutput, bpm, meter, steps, countInBars)
+                    runLoop(audioOutput, bpm, meter, steps, countInBars, sessionBars)
                 } catch (error: Throwable) {
                     _events.tryEmit(PracticeEvent.Failed(error.message ?: "audio failure"))
                 } finally {
@@ -104,6 +105,7 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
         meter: TimeSignature,
         steps: List<NoteStep>,
         countInBars: Int,
+        sessionBars: Int,
     ) {
         val framesPerClick = sampleRate * 60.0 / bpm
         val framesPerUnit = framesPerClick / meter.unitsPerClick
@@ -113,6 +115,11 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
         val buffer = ShortArray(CHUNK_FRAMES)
 
         val countInClicks = (countInBars * meter.clicksPerBar).coerceAtLeast(0)
+        val sessionEndClick = if (sessionBars > 0) {
+            countInClicks + sessionBars * meter.clicksPerBar
+        } else {
+            Int.MAX_VALUE
+        }
 
         var frameCursor = 0L
         var nextClickFrame = 0.0
@@ -141,6 +148,11 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
                         Double.MAX_VALUE
                     }
                 } else {
+                    if (clickIndex >= sessionEndClick) {
+                        _events.tryEmit(PracticeEvent.TimelineFinished)
+                        running = false
+                        break
+                    }
                     val beatInBar = clickIndex % meter.clicksPerBar
                     val bar = clickIndex / meter.clicksPerBar
                     val strength = meter.strengthAt(beatInBar)
@@ -190,7 +202,7 @@ class MetronomeEngine(private val sampleRate: Int = AudioOutput.DEFAULT_SAMPLE_R
     }
 
     companion object {
-        const val MIN_BPM: Int = 30
+        const val MIN_BPM: Int = 20
         const val MAX_BPM: Int = 240
 
         /** Enable with: adb shell setprop log.tag.Metronome DEBUG (then restart the session). */

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.note_trainer.ui.NoteTrainerApp
 import com.example.note_trainer.ui.theme.NotetrainerTheme
 import com.example.note_trainer.ui.training.TrainingViewModel
+import com.example.note_trainer.ui.training.trainingViewModelFactory
 
 class MainActivity : ComponentActivity() {
 
@@ -20,7 +21,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             NotetrainerTheme {
                 val viewModel: TrainingViewModel = viewModel(
-                    factory = TrainingViewModel.factory(
+                    factory = trainingViewModelFactory(
                         settingsRepository = container.settingsRepository,
                         microphone = container.microphone,
                         sampleRate = container.sampleRate,

@@ -28,6 +28,7 @@ class SettingsRepository(context: Context) {
 
         return TrainingConfig(
             bpm = prefs[KEY_BPM] ?: TrainingConfig().bpm,
+            sessionBars = prefs[KEY_SESSION_BARS] ?: TrainingConfig().sessionBars,
             timeSignature = prefs[KEY_METER]?.let(TimeSignature::parse) ?: TrainingConfig().timeSignature,
             octaves = prefs[KEY_OCTAVES].toIntSet() ?: TrainingConfig().octaves,
             durations = prefs[KEY_DURATIONS].toDurations() ?: TrainingConfig().durations,
@@ -45,6 +46,7 @@ class SettingsRepository(context: Context) {
         runCatching {
             appContext.settingsDataStore.edit { prefs ->
                 prefs[KEY_BPM] = config.bpm
+                prefs[KEY_SESSION_BARS] = config.sessionBars
                 prefs[KEY_METER] = config.timeSignature.label
                 prefs[KEY_OCTAVES] = config.octaves.sorted().joinToString(",")
                 prefs[KEY_DURATIONS] = config.durations.joinToString(",") { it.name }
@@ -71,6 +73,7 @@ class SettingsRepository(context: Context) {
 
     private companion object {
         val KEY_BPM = intPreferencesKey("bpm")
+        val KEY_SESSION_BARS = intPreferencesKey("session_bars")
         val KEY_METER = stringPreferencesKey("meter")
         val KEY_OCTAVES = stringPreferencesKey("octaves")
         val KEY_DURATIONS = stringPreferencesKey("durations")
