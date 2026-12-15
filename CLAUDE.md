@@ -5,6 +5,7 @@ metronome clicks the beat, the note changes every N beats, and (optionally) the 
 was played. The owner's instrument is an E♭ transposing alto sax — that fact drives half the design.
 
 @rules/kotlin-conventions.md
+@rules/agent-workflow.md
 
 The rules above are imported and therefore always active. Everything else is reference: open the file
 that matches the task instead of guessing.
@@ -59,13 +60,11 @@ reusable workflow (`.github/workflows/instrumented-tests.yml`), referenced by on
 
 ## Git workflow
 
-- **Commit only to the branch that is checked out.** Never move or push `main` from an agent session —
-  `main` changes only through a merged pull request.
-- **Never commit or push on your own initiative.** Make the change, show what changed, and wait for an
-  explicit instruction ("commit", "push"). A green build is not a reason to commit.
-- Push the working branch (`git push -u origin <branch>`) so the work is backed up, then open a PR.
-- Tags (`v*`) are created on `main` after the merge.
-- `main` is protected on GitHub: PR required, status checks required, force pushes blocked.
+The agent rules are in `rules/agent-workflow.md` (imported above): commit only to the checked-out
+branch and only on the owner's explicit instruction; never move or push `main`.
+
+Project specifics: `main` is protected on GitHub (PR required, status checks required, force pushes
+blocked); releases are tagged `v*` on `main` after the merge.
 
 ## Working style
 

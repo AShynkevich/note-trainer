@@ -8,6 +8,12 @@ description: Use when setting up or changing signed release builds, version bump
 A signed release build and a repeatable publish path: keystore → local signing → CI secrets → tag →
 GitHub Release. Everything below is generic; adapt names to the project.
 
+**The APK file name is part of the release.** Never publish `app-release.apk`: rename the artefact to
+`<project>-<version>.apk` — the kebab-case project (repository) name plus the version from the tag
+without `v`, for example `note-trainer-1.2.3.apk`. Rename it in a `Collect APK` step before upload; the
+GitHub Release asset, the workflow artifact and the verification commands all use that name. A release
+whose asset is still called `app-release.apk` is not done.
+
 ## When to use
 
 - The project only builds `assembleDebug` and needs a real release.
@@ -118,8 +124,17 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: <alias>
       - run: ./gradlew :app:assembleRelease
+      - name: Collect APK
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [ -z "$version" ] || [ "$version" = "main" ]; then version="dev"; fi
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/<project>-${version}.apk"
+          ls -lh out
       - uses: softprops/action-gh-release@v3
-        with: { files: app/build/outputs/apk/release/app-release.apk }
+        with:
+          files: out/<project>-*.apk
+          generate_release_notes: true
 ```
 
 Notes that save hours:
@@ -130,21 +145,35 @@ Notes that save hours:
 - `sdkmanager` is already on GitHub runners; the Android SDK is preinstalled, `android-actions/setup-android@v3`
   is not required (and has failed on recent images).
 - Instrumented tests need an emulator: separate reusable workflow with KVM enabled, run on tags/manual.
+- Gradle always writes `app-release.apk`; the project-specific name exists only in the `out/` copy, so
+  upload and attach `out/<project>-*.apk`, never the Gradle output.
 
 ## 4. Release flow
 
+Merging, tagging and pushing belong to the owner (or happen only on an explicit instruction) — see
+`rules/agent-workflow.md`. The agent prepares the version bump and prints the commands; it does not
+merge, tag or push on its own.
+
 1. Bump `versionCode` (must increase monotonically) and `versionName`.
-2. Merge the change to the main branch through a PR.
-3. Tag on main and push: `git tag -a v1.2.3 -m "…" && git push origin v1.2.3`.
-4. The workflow builds, signs and attaches the APK to the GitHub Release.
+2. The owner merges the change to the main branch through a PR.
+3. The owner tags on main and pushes: `git tag -a v1.2.3 -m "…" && git push origin v1.2.3`.
+4. The workflow builds, signs, renames the APK to `<project>-<version>.apk` and attaches it to the
+   GitHub Release.
 
 ## 5. Verify the artefact, not the log
 
 ```bash
-apksigner verify --print-certs app-release.apk | head -3   # same DN as your keystore
-aapt2 dump badging app-release.apk | head -1               # versionCode / versionName
-adb install -r app-release.apk
+APK=<project>-<version>.apk                                 # the release asset, e.g. note-trainer-1.2.3.apk
+apksigner verify --print-certs "$APK" | head -3            # same DN as your keystore
+aapt2 dump badging "$APK" | head -1                        # versionCode / versionName
+adb install -r "$APK"
 ```
 
 If the certificate differs from the previous release, Android will refuse the update — that means the
 keystore or the password changed, not that the build is broken.
+
+## Checklist
+
+- [ ] The release asset is named `<project>-<version>.apk`, not `app-release.apk`.
+- [ ] `apksigner` reports the expected certificate and `aapt2` the expected `versionName`.
+- [ ] The APK installs over the previous release.

@@ -1,33 +1,45 @@
 ---
 name: packaging-config-bundle
-description: Use when the project's rules, hooks, settings or skills change and the portable bundle must be refreshed, or when a bundle like this should be produced for another project.
+description: Use when the project's rules, hooks, settings or skills change and the portable bundle kept in the owner's configuration catalog must be refreshed, or when a bundle like this should be produced for another project.
 ---
 
 # Packaging the portable config bundle
 
-The project keeps a self-contained copy of its agent configuration in
-`ai-android-compose-config-teplate/` (gitignored — it is a deliverable, not project source). The bundle
-mirrors the project layout exactly so that copying its contents into another repository applies
-everything at once.
+The portable bundle is **not part of this repository**. The owner keeps it outside the project, in a
+configuration catalog repository, and copies it into other projects by hand. This project must not
+reference that location: no hardcoded sibling paths in skills, docs or scripts. The folder name alone
+may appear in `.gitignore`, so a local copy is never committed.
+
+Ask the owner where the bundle lives for this session and pass it as an environment variable:
+
+```bash
+BUNDLE_DIR=/path/to/ai-android-compose-config-template
+```
+
+The bundle mirrors the project layout (`rules/`, `.claude/`) so that copying its contents into another
+repository applies everything at once. The catalog repository may have its own rules (no commits or
+pushes without approval, do not move or rename folders, do not touch other configurations) — respect
+them, and touch only the one folder you are refreshing.
 
 ## When to use
 
 - `rules/`, `.claude/settings.json`, `.claude/hooks/` or `.claude/skills/` changed in this project.
-- The owner asks for a bundle to take to another project.
-- The bundle is suspected to be stale (rules easier than the project's, missing hook, old README).
+- The owner asks to refresh the bundle or to produce one for another project.
+- The bundle is suspected to be stale.
 
 ## Bundle layout
 
 ```
-ai-android-compose-config-teplate/
+ai-android-compose-config-template/
 ├── README.md                     guide for the agent applying the bundle
 ├── rules/
 │   ├── kotlin-conventions.md
+│   ├── agent-workflow.md
 │   └── check-kotlin-rules.sh
 └── .claude/
     ├── settings.json
     ├── hooks/{check-kotlin-file.sh, guard-sensitive-files.sh}
-    └── skills/{adaptive-ui-verification, android-release}
+    └── skills/{adaptive-ui-verification, android-release, packaging-config-bundle}
 ```
 
 ## Refresh procedure
@@ -35,7 +47,8 @@ ai-android-compose-config-teplate/
 1. **Sync from the live configuration** — the bundle is a copy, never a second source of truth:
 
    ```bash
-   bundle=ai-android-compose-config-teplate
+   bundle="${BUNDLE_DIR:?Set BUNDLE_DIR to the bundle folder (ask the owner)}"
+   [ -d "$bundle" ] || { echo "bundle not found: $bundle"; exit 1; }
    rm -rf "$bundle/rules" "$bundle/.claude/hooks" "$bundle/.claude/skills"
    mkdir -p "$bundle/rules" "$bundle/.claude/hooks" "$bundle/.claude/skills"
    cp rules/* "$bundle/rules/"
@@ -45,7 +58,8 @@ ai-android-compose-config-teplate/
    chmod +x "$bundle/rules/"*.sh "$bundle/.claude/hooks/"*.sh
    ```
 
-   Keep `README.md` — do not copy it over, update it by hand when behaviour changes.
+   Keep the bundle's `README.md` — do not copy it over; update it by hand when behaviour changes.
+   This skill itself is synced like any other skill, so the copy in the bundle stays identical.
 
 2. **Prove the copy is identical** (this is the acceptance criterion):
 
@@ -73,25 +87,30 @@ ai-android-compose-config-teplate/
    rm -rf "$tmp"
    ```
 
-4. **Update `README.md`** when any of these changed: rule wording, new forbidden patterns, new hooks,
-   new skills, the install/verify commands, thresholds.
+4. **Update `$bundle/README.md`** when any of these changed: rule wording, new rule files, new
+   forbidden patterns, new hooks, new skills, the apply/verify commands, thresholds.
 
-5. **Report the delta** — what was refreshed, what changed in behaviour, and whether the bundle is in
-   sync. Commit only when the owner asks; the bundle itself stays gitignored.
+5. **Report the delta** — what was refreshed, what changed in behaviour, whether the bundle is in sync,
+   and the `git status` of both repositories. Commit only when the owner asks.
 
 ## Guardrails
 
-- Never rename or move the project's own `rules/` or `.claude/` while packaging; the bundle is a copy.
-- Never commit the bundle: `.gitignore` contains `ai-android-compose-config-teplate/`.
+- **Never hardcode the bundle location** (the external path) in project files; take it from
+  `BUNDLE_DIR` for the session. The folder *name* alone is fine in `.gitignore`.
+- Never rename or move the project's own `rules/` or `.claude/`, and never move or rename folders in the
+  catalog repository.
+- Never commit: `.gitignore` lists the bundle folder name so a local copy is never committed; the
+  catalog repository is committed by the owner.
 - Never let the bundle drift ahead of the project (a bundle with newer rules than the project is a bug).
 - Keep the bundle self-contained: no references to this project's package names, versions or module
   names beyond examples.
-- If a skill is added to the project, add it to the bundle's `.claude/skills/` **and** mention it in the
+- If a skill is added or changed in the project, sync it to the bundle **and** mention it in the
   README's contents table.
+- Do not touch other configurations in the catalog while refreshing this one.
 
 ## Definition of done
 
 - [ ] `diff` steps above printed "bundle in sync".
 - [ ] The temporary-project check produced the expected failures and exit codes.
-- [ ] `README.md` matches the current behaviour (commands, paths, rule table).
-- [ ] Nothing in the bundle is staged in git.
+- [ ] Bundle `README.md` matches the current behaviour (commands, paths, rule table).
+- [ ] Nothing staged or committed in either repository.
