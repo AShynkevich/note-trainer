@@ -10,7 +10,7 @@ actually played, taking the E♭ transposition of the instrument into account.
   values from whole down to sixteenth.
 - **Metronome with a sample-accurate clock** — clicks and note changes are scheduled by counting
   `AudioTrack` frames, not by timers, so the note never drifts off the beat. Meters 2/4…6/8, count-in,
-  accented downbeat, 40–208 BPM.
+  accented downbeat, 20–208 BPM, session length 10–50 bars.
 - **Random drills** that avoid immediate repeats, optional sharps, octave toggles 3–6, BPM and note
   values chosen per session.
 - **Optional pitch grading** — YIN detection on the microphone, ±25 cents tolerance, "correct / sharp /

@@ -133,6 +133,26 @@ first exercise is a permission wall for no benefit. Play-on-click matches how th
 *Reverse if:* a read-ahead or ear-training mode is added — then the listening window becomes a
 configurable parameter rather than "the whole note".
 
+### D16 — Tempo floor 20 BPM; a correct note turns the staff green
+The BPM range is 20–208. When the microphone grades the current note as correct (within ±25 cents,
+D13), the whole staff — lines, clef, notehead, stem and flags — is drawn in green until the next note.
+
+*Why:* 40 BPM is already too fast for a beginner counting on an alto sax; 20 BPM gives real thinking
+time per note. Green feedback on the music itself is readable at a glance without looking away from the
+staff.
+
+*Reverse if:* a faster floor is needed for a different instrument mode, or colour-only feedback proves
+insufficient for colour-blind users (then add a non-colour cue).
+
+### D17 — Session length in bars (10–50) with automatic finish
+The drill runs for a configurable number of bars (`sessionBars`, default 20) counted after the
+count-in and stops itself at the end of the last bar. The bar metric shows `bar / total`.
+
+*Why:* an endless drill gives no sense of progress or finish line; a counted session makes practice
+bounded and measurable.
+
+*Reverse if:* an endless "free play" mode is wanted alongside timed sessions.
+
 ---
 
 ## Open questions

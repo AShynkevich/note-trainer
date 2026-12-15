@@ -49,6 +49,22 @@ class TrainingConfigTest {
     }
 
     @Test
+    fun `slow tempos down to 20 bpm are kept and anything slower is clamped`() {
+        assertEquals(20, TrainingConfig(bpm = 20).sanitized().bpm)
+        assertEquals(20, TrainingConfig(bpm = 5).sanitized().bpm)
+        assertEquals(TrainingConfig.MAX_BPM, TrainingConfig(bpm = 999).sanitized().bpm)
+    }
+
+    @Test
+    fun `session length is clamped to 10 through 50 bars`() {
+        assertEquals(10, TrainingConfig(sessionBars = 10).sanitized().sessionBars)
+        assertEquals(10, TrainingConfig(sessionBars = 3).sanitized().sessionBars)
+        assertEquals(50, TrainingConfig(sessionBars = 50).sanitized().sessionBars)
+        assertEquals(50, TrainingConfig(sessionBars = 99).sanitized().sessionBars)
+        assertEquals(TrainingConfig.DEFAULT_SESSION_BARS, TrainingConfig().sessionBars)
+    }
+
+    @Test
     fun `no octave can produce a note outside the written sax range`() {
         val pool = poolFor(3, 4, 5, 6)
         assertEquals(19, pool.size)

@@ -41,6 +41,7 @@ fun NoteTrainerApp(viewModel: TrainingViewModel) {
                     state = state,
                     onBack = { showSettings = false },
                     onBpmChange = viewModel::setBpm,
+                    onSessionBarsChange = viewModel::setSessionBars,
                     onTimeSignatureChange = viewModel::setTimeSignature,
                     onToggleOctave = viewModel::toggleOctave,
                     onToggleDuration = viewModel::toggleDuration,

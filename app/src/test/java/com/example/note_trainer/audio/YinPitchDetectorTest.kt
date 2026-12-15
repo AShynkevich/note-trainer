@@ -91,6 +91,15 @@ class YinPitchDetectorTest {
     }
 
     @Test
+    fun `harmonic-rich high notes stay in tune`() {
+        for (midi in 77..81) {
+            val reading = detect(harmonicTone(Pitch.frequencyOf(midi)))
+            assertEquals("midi=$midi", midi, reading.midi)
+            assertTrue("midi=$midi cents=${reading.cents}", abs(reading.cents) < 15.0)
+        }
+    }
+
+    @Test
     fun `quiet signal is still detected`() {
         assertEquals(69, detect(sine(440.0, amplitude = 0.002)).midi)
     }

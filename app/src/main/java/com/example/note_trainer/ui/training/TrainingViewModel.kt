@@ -1,10 +1,8 @@
 package com.example.note_trainer.ui.training
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.note_trainer.R
 import com.example.note_trainer.audio.MicrophoneController
 import com.example.note_trainer.audio.PitchReading
@@ -38,6 +36,7 @@ class TrainingViewModel(
     private val scorer = SessionScorer()
     private val runner = PracticeRunner(sampleRate, viewModelScope, ::onPracticeEvent)
     private var timeline: List<NoteStep> = emptyList()
+    private var lastLevelUpdateMs = 0L
 
     init {
         viewModelScope.launch {
@@ -79,6 +78,8 @@ class TrainingViewModel(
                 stats = PracticeStats(),
                 reading = null,
                 grade = null,
+                noteHit = false,
+                micLevel = 0f,
                 message = null,
             )
         }
@@ -99,12 +100,16 @@ class TrainingViewModel(
                 countInRemaining = 0,
                 reading = null,
                 grade = null,
+                noteHit = false,
+                micLevel = 0f,
                 micStatus = if (it.config.microphoneEnabled) MicStatus.READY else MicStatus.OFF,
             )
         }
     }
 
     fun setBpm(bpm: Int) = updateConfig { it.copy(bpm = bpm) }
+
+    fun setSessionBars(bars: Int) = updateConfig { it.copy(sessionBars = bars) }
 
     fun setTimeSignature(meter: TimeSignature) = updateConfig { it.copy(timeSignature = meter) }
 
@@ -139,6 +144,7 @@ class TrainingViewModel(
                     active -> MicStatus.LISTENING
                     else -> MicStatus.READY
                 },
+                micLevel = if (enabled) it.micLevel else 0f,
             )
         }
         if (enabled && active) startMicrophone() else microphone.stop()
@@ -204,7 +210,7 @@ class TrainingViewModel(
 
     private fun startMicrophone() {
         if (!microphone.hasPermission()) {
-            _uiState.update { it.copy(micStatus = MicStatus.PERMISSION_DENIED) }
+            _uiState.update { it.copy(micStatus = MicStatus.PERMISSION_DENIED, micLevel = 0f) }
             return
         }
         _uiState.update { it.copy(micStatus = MicStatus.LISTENING) }
@@ -212,10 +218,20 @@ class TrainingViewModel(
             onReading = { reading -> viewModelScope.launch { onReading(reading) } },
             onError = {
                 viewModelScope.launch {
-                    _uiState.update { state -> state.copy(micStatus = MicStatus.UNAVAILABLE) }
+                    _uiState.update { state -> state.copy(micStatus = MicStatus.UNAVAILABLE, micLevel = 0f) }
                 }
             },
+            onLevel = ::publishLevel,
         )
+    }
+
+    /** Called from the capture thread; throttled so the UI recomposes at most ~12 times a second. */
+    private fun publishLevel(rms: Double) {
+        val now = SystemClock.uptimeMillis()
+        if (lastLevelUpdateMs != 0L && now - lastLevelUpdateMs < LEVEL_UPDATE_INTERVAL_MS) return
+        lastLevelUpdateMs = now
+        val fraction = micLevelFraction(rms)
+        _uiState.update { it.copy(micLevel = fraction) }
     }
 
     private fun stopAudio() {
@@ -223,20 +239,6 @@ class TrainingViewModel(
         microphone.stop()
         scorer.reset()
     }
-
-    companion object {
-        fun factory(
-            settingsRepository: SettingsRepository,
-            microphone: MicrophoneController,
-            sampleRate: Int,
-        ): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                TrainingViewModel(
-                    settingsRepository = settingsRepository,
-                    microphone = microphone,
-                    sampleRate = sampleRate,
-                )
-            }
-        }
-    }
 }
+
+private const val LEVEL_UPDATE_INTERVAL_MS = 80L

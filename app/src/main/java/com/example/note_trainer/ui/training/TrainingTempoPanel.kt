@@ -41,7 +41,11 @@ internal fun TempoPanel(state: TrainingUiState) {
                 )
                 Metric(
                     label = "#",
-                    value = stringResource(R.string.label_bar, state.bar + 1),
+                    value = stringResource(
+                        R.string.label_bar,
+                        state.sessionBar.coerceAtMost(state.config.sessionBars),
+                        state.config.sessionBars,
+                    ),
                     alignEnd = true,
                 )
             }
