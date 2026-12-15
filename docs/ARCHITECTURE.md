@@ -146,6 +146,19 @@ data class TrainingUiState(
 Single `StateFlow<TrainingUiState>` from the ViewModel; events from engines are funneled through a
 single `Channel`/`SharedFlow` into `viewModelScope` and reduced into state.
 
+## Screens and adaptivity
+
+- `NoteTrainerApp` switches between the training screen and settings; there is no navigation library.
+  Both screens are stateless and receive `TrainingUiState`.
+- Portrait is a single scrolling column. Landscape (`BoxWithConstraints`, width > height) is two panes:
+  the staff on the left at full height, the controls on the right. The same building blocks feed both
+  layouts, so a change to the tempo panel or the note caption lands in both orientations.
+- The staff canvas scales to the active note range, so it fills its card instead of sitting in empty
+  space; the header shows that range (`C4–B5`) to make a stray octave toggle visible.
+- Language: English base in `values/`, Russian in `values-ru/`; the in-app switch uses `LocaleManager`
+  (API 33+) and the OS per-app screen is enabled by `res/xml/locales_config.xml`.
+- `NoteTrainerApp` keeps the screen awake while a drill runs.
+
 ## Testing
 
 - `music/` — pure JUnit tests, the bulk of coverage: pitch↔midi↔cents round-trips, quarter-tone

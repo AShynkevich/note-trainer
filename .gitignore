@@ -24,3 +24,6 @@ local.properties
 # Release signing material
 keystore.properties
 keystore/
+
+# Portable config bundle (if a local copy is ever made here; the real one lives outside the project)
+ai-android-compose-config-template/

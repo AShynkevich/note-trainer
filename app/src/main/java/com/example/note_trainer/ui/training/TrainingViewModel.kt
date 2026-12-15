@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.note_trainer.R
-import com.example.note_trainer.audio.MetronomeEngine
 import com.example.note_trainer.audio.MicrophoneController
 import com.example.note_trainer.audio.PitchReading
 import com.example.note_trainer.audio.PracticeEvent
@@ -14,11 +13,9 @@ import com.example.note_trainer.music.NoteDuration
 import com.example.note_trainer.music.NoteStep
 import com.example.note_trainer.music.TimeSignature
 import com.example.note_trainer.settings.SettingsRepository
-import com.example.note_trainer.training.AnswerGrader
 import com.example.note_trainer.training.PracticePlan
+import com.example.note_trainer.training.SessionScorer
 import com.example.note_trainer.training.TrainingConfig
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,9 +23,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Owns the drill: builds the note timeline, runs the metronome, grades microphone readings and
- * persists settings. The audio engine drives musical time; this class never uses a timer to advance
- * notes.
+ * Coordinates the drill: builds the note timeline, runs the metronome, feeds readings to the scorer and
+ * persists settings. Musical time comes from the audio engine; nothing here uses a timer.
  */
 class TrainingViewModel(
     private val settingsRepository: SettingsRepository,
@@ -39,12 +35,9 @@ class TrainingViewModel(
     private val _uiState = MutableStateFlow(TrainingUiState())
     val uiState: StateFlow<TrainingUiState> = _uiState.asStateFlow()
 
-    private var engine: MetronomeEngine? = null
-    private var eventsJob: Job? = null
-    private var grader: AnswerGrader? = null
+    private val scorer = SessionScorer()
+    private val runner = PracticeRunner(sampleRate, viewModelScope, ::onPracticeEvent)
     private var timeline: List<NoteStep> = emptyList()
-    private var activeStep: NoteStep? = null
-    private var scoredCurrentStep = false
 
     init {
         viewModelScope.launch {
@@ -72,16 +65,7 @@ class TrainingViewModel(
 
         stopAudio()
         timeline = steps
-        activeStep = null
-        scoredCurrentStep = false
-        grader = AnswerGrader(config.instrument, config.anyOctaveMatch)
-
-        val newEngine = MetronomeEngine(sampleRate)
-        engine = newEngine
-
-        eventsJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            newEngine.events.collect(::onPracticeEvent)
-        }
+        scorer.start(config.instrument, config.anyOctaveMatch)
 
         _uiState.update {
             it.copy(
@@ -91,11 +75,7 @@ class TrainingViewModel(
                 bar = 0,
                 beatInBar = -1,
                 countIn = config.countInBars > 0,
-                countInRemaining = if (config.countInBars > 0) {
-                    config.countInBars * config.timeSignature.clicksPerBar
-                } else {
-                    0
-                },
+                countInRemaining = config.countInBars * config.timeSignature.clicksPerBar,
                 stats = PracticeStats(),
                 reading = null,
                 grade = null,
@@ -103,12 +83,7 @@ class TrainingViewModel(
             )
         }
 
-        newEngine.start(
-            bpm = config.bpm,
-            meter = config.timeSignature,
-            steps = steps,
-            countInBars = config.countInBars,
-        )
+        runner.start(config, steps)
 
         if (config.microphoneEnabled) startMicrophone()
     }
@@ -153,16 +128,20 @@ class TrainingViewModel(
 
     fun setCountInBars(bars: Int) = updateConfig { it.copy(countInBars = bars) }
 
-    fun setMicrophoneEnabled(enabled: Boolean) = updateConfig {
-        it.copy(microphoneEnabled = enabled)
-    }.also {
-        val status = when {
-            !enabled -> MicStatus.OFF
-            _uiState.value.isActive -> MicStatus.LISTENING
-            else -> MicStatus.READY
+    fun setMicrophoneEnabled(enabled: Boolean) {
+        updateConfig { it.copy(microphoneEnabled = enabled) }
+
+        val active = _uiState.value.isActive
+        _uiState.update {
+            it.copy(
+                micStatus = when {
+                    !enabled -> MicStatus.OFF
+                    active -> MicStatus.LISTENING
+                    else -> MicStatus.READY
+                },
+            )
         }
-        _uiState.update { it.copy(micStatus = status) }
-        if (enabled && _uiState.value.isActive) startMicrophone() else microphone.stop()
+        if (enabled && active) startMicrophone() else microphone.stop()
     }
 
     fun onMicrophonePermissionResult(granted: Boolean) {
@@ -195,39 +174,15 @@ class TrainingViewModel(
 
     private fun onPracticeEvent(event: PracticeEvent) {
         when (event) {
-            is PracticeEvent.Click -> {
-                _uiState.update { state ->
-                    val meter = state.config.timeSignature
-                    val countInClicks = state.config.countInBars * meter.clicksPerBar
-                    val elapsed = event.bar * meter.clicksPerBar + event.beatInBar
-                    state.copy(
-                        bar = event.bar,
-                        beatInBar = event.beatInBar,
-                        countIn = event.countIn,
-                        countInRemaining = if (event.countIn) {
-                            (countInClicks - elapsed).coerceAtLeast(0)
-                        } else {
-                            0
-                        },
-                        phase = if (event.countIn) PracticePhase.COUNT_IN else PracticePhase.RUNNING,
-                    )
-                }
-            }
+            is PracticeEvent.Click -> _uiState.update { it.reduceClick(event) }
 
             is PracticeEvent.NoteStarted -> {
-                countMissIfNeeded()
-                activeStep = event.step
-                scoredCurrentStep = false
-                _uiState.update {
-                    it.copy(
-                        currentNote = event.step.note,
-                        nextNote = timeline.getOrNull(event.index + 1)?.note,
-                        phase = PracticePhase.RUNNING,
-                        grade = null,
-                        countIn = false,
-                        countInRemaining = 0,
-                    )
+                val missed = scorer.onNoteStarted(event.step)
+                if (missed && _uiState.value.config.microphoneEnabled) {
+                    _uiState.update { it.reduceMiss() }
                 }
+                val nextNote = timeline.getOrNull(event.index + 1)?.note
+                _uiState.update { it.reduceNoteStarted(event.step.note, nextNote) }
             }
 
             PracticeEvent.TimelineFinished -> {
@@ -242,32 +197,14 @@ class TrainingViewModel(
         }
     }
 
-    private fun countMissIfNeeded() {
-        if (activeStep == null || scoredCurrentStep) return
-        if (_uiState.value.config.microphoneEnabled) {
-            _uiState.update { it.copy(stats = it.stats.copy(misses = it.stats.misses + 1)) }
-        }
-        scoredCurrentStep = true
-    }
-
     private fun onReading(reading: PitchReading) {
-        val step = activeStep ?: return
-        val currentGrader = grader ?: return
-
-        val grade = currentGrader.grade(reading, step.note)
-        _uiState.update { it.copy(reading = reading, grade = grade) }
-
-        if (grade.isCorrect && !scoredCurrentStep) {
-            scoredCurrentStep = true
-            _uiState.update { it.copy(stats = it.stats.copy(hits = it.stats.hits + 1)) }
-        }
+        val outcome = scorer.onReading(reading) ?: return
+        _uiState.update { it.reduceReading(reading, outcome.grade, outcome.countedHit) }
     }
 
     private fun startMicrophone() {
         if (!microphone.hasPermission()) {
-            _uiState.update {
-                it.copy(micStatus = MicStatus.PERMISSION_DENIED, config = it.config.copy(microphoneEnabled = true))
-            }
+            _uiState.update { it.copy(micStatus = MicStatus.PERMISSION_DENIED) }
             return
         }
         _uiState.update { it.copy(micStatus = MicStatus.LISTENING) }
@@ -282,13 +219,9 @@ class TrainingViewModel(
     }
 
     private fun stopAudio() {
-        eventsJob?.cancel()
-        eventsJob = null
-        engine?.stop()
-        engine = null
+        runner.stop()
         microphone.stop()
-        activeStep = null
-        grader = null
+        scorer.reset()
     }
 
     companion object {
