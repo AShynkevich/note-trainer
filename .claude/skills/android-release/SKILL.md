@@ -103,18 +103,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew :app:testDebugUnitTest
   release:
     needs: test
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v6
       - run: |
           echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > keystore.jks
           printf 'storeFile=keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
@@ -135,6 +137,11 @@ jobs:
         with:
           files: out/<project>-*.apk
           generate_release_notes: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: <project>-apk
+          path: out/<project>-*.apk
+          retention-days: 30
 ```
 
 Notes that save hours:
@@ -147,6 +154,51 @@ Notes that save hours:
 - Instrumented tests need an emulator: separate reusable workflow with KVM enabled, run on tags/manual.
 - Gradle always writes `app-release.apk`; the project-specific name exists only in the `out/` copy, so
   upload and attach `out/<project>-*.apk`, never the Gradle output.
+- Keep every action on a Node 24 runtime — see the next section; a run with deprecation annotations is
+  not finished.
+
+### Keep actions on a current Node runtime
+
+GitHub annotates every run that uses an action targeting a deprecated runtime, for example:
+
+> Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on
+> Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4.
+>
+> setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+
+Rule: every `uses:` line points to a major whose `action.yml` declares `runs.using: node24` (or
+`composite`, provided its sub-actions are current). Known-good majors as of December 2026:
+
+| Action | Use | Deprecated (Node 20) |
+|---|---|---|
+| `actions/checkout` | `v7` | `v4` |
+| `actions/setup-java` | `v6` | `v4` (also flagged) |
+| `actions/upload-artifact` | `v7` | `v4` |
+| `gradle/actions/setup-gradle` | `v6` | `v4` |
+| `softprops/action-gh-release` | `v3` | `v2` |
+| `ReactiveCircus/android-emulator-runner` | `v2` (latest 2.38+) | — |
+
+Check before pinning — latest tag, then the runtime it declares:
+
+```bash
+curl -s https://api.github.com/repos/<owner>/<repo>/releases/latest | grep tag_name
+curl -s https://raw.githubusercontent.com/<owner>/<repo>/<tag>/action.yml | grep 'using:'
+```
+
+Find the warnings and prove the run is clean:
+
+- In the UI: the run page → **Annotations** lists them per job.
+- Via the API (public repositories): each job's check run exposes its annotations, and an empty list
+  means no warnings:
+
+```bash
+curl -s "https://api.github.com/repos/<owner>/<repo>/actions/runs/<run-id>/jobs" \
+  | python3 -c 'import json,sys; [print(j["name"], j["check_run_url"]) for j in json.load(sys.stdin)["jobs"]]'
+curl -s "https://api.github.com/repos/<owner>/<repo>/check-runs/<check-run-id>/annotations"   # expect []
+```
+
+Bump all actions in one change, re-run the workflow and confirm zero annotations. Do not leave the
+warnings in place: a deprecated major receives no security updates.
 
 ## 4. Release flow
 
@@ -177,3 +229,4 @@ keystore or the password changed, not that the build is broken.
 - [ ] The release asset is named `<project>-<version>.apk`, not `app-release.apk`.
 - [ ] `apksigner` reports the expected certificate and `aapt2` the expected `versionName`.
 - [ ] The APK installs over the previous release.
+- [ ] The latest workflow run has no Node runtime / action deprecation annotations.
